@@ -22,7 +22,7 @@ const RoadmapsView = {
           <!-- 1. Branch Filter -->
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label"><i class="fa-solid fa-graduation-cap"></i> Filter by Engineering Branch</label>
-            <select id="filter-branch" class="form-control" onchange="RoadmapsView.applyFilters()">
+            <select id="filter-branch" class="form-control" data-select-label="Engineering Branches" onchange="RoadmapsView.applyFilters()">
               <option value="Any">Any Branch / All</option>
               <option value="CSE">CSE — Computer Science Engineering</option>
               <option value="IT">IT — Information Technology</option>
@@ -36,7 +36,7 @@ const RoadmapsView = {
           <!-- 2. Category Filter -->
           <div class="form-group" style="margin-bottom: 0;">
             <label class="form-label"><i class="fa-solid fa-tags"></i> Category</label>
-            <select id="filter-category" class="form-control" onchange="RoadmapsView.applyFilters()">
+            <select id="filter-category" class="form-control" data-select-label="Categories" onchange="RoadmapsView.applyFilters()">
               <option value="All">All Categories</option>
               <option value="Software Development">Software Development</option>
               <option value="Data & AI">Data & AI</option>

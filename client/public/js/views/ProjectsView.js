@@ -42,7 +42,7 @@ const ProjectsView = {
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
           <div style="flex: 1; min-width: 280px;">
             <label class="form-label" style="font-size: 0.95rem;"><i class="fa-solid fa-compass" style="color: var(--primary);"></i> Select a Career Roadmap</label>
-            <select id="project-roadmap-selector" class="form-control" onchange="ProjectsView.onRoadmapChange(this.value)">
+            <select id="project-roadmap-selector" class="form-control" data-select-label="Career Roadmaps" onchange="ProjectsView.onRoadmapChange(this.value)">
               ${this.roadmaps.map(r => `
                 <option value="${r.slug}" ${this.selectedRoadmap?.slug === r.slug ? 'selected' : ''}>
                   ${r.title} (${r.category}) — ${r.branches?.join(', ')}

@@ -148,16 +148,8 @@ const themeManager = {
 
   setThemeStyle(newStyle) {
     if (this.config.themeStyle === newStyle) return;
-    const oldStyle = this.config.themeStyle;
-    if (window.paperTransitions && typeof paperTransitions.transformTheme === 'function') {
-      return paperTransitions.transformTheme(() => {
-        this.updateConfig({ themeStyle: newStyle });
-        if (window.CustomizeTheme && CustomizeTheme.isOpen) CustomizeTheme.refresh();
-      }, oldStyle, newStyle);
-    } else {
-      this.updateConfig({ themeStyle: newStyle });
-      if (window.CustomizeTheme && CustomizeTheme.isOpen) CustomizeTheme.refresh();
-    }
+    this.updateConfig({ themeStyle: newStyle });
+    if (window.CustomizeTheme && CustomizeTheme.isOpen) CustomizeTheme.refresh();
   },
 
   toggleThemeStyle() {
@@ -196,6 +188,11 @@ const themeManager = {
       document.body.setAttribute('data-theme', this.config.mode);
       document.body.setAttribute('data-bg-active', hasMediaBg ? 'true' : 'false');
     }
+
+    // Sync header lightbulb theme switches (checked = light mode ON)
+    document.querySelectorAll('.bulb-theme-switch-input').forEach(el => {
+      el.checked = !isDark;
+    });
 
     // Targets to receive dynamic style updates
     const targets = [root, document.body].filter(Boolean);

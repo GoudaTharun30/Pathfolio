@@ -62,7 +62,7 @@ const LearningPlannerView = {
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             ${this.userPaths.length > 1 ? `
               <div class="form-group" style="margin-bottom: 0;">
-                <select id="path-switcher-select" class="form-control" onchange="LearningPlannerView.switchActivePath(this.value)">
+                <select id="path-switcher-select" class="form-control" data-select-label="Learning Paths" onchange="LearningPlannerView.switchActivePath(this.value)">
                   ${this.userPaths.map(p => `
                     <option value="${p._id}" ${p._id.toString() === path._id.toString() ? 'selected' : ''}>
                       ${p.roadmapTitle} (${p.progress}% completed)

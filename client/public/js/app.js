@@ -159,10 +159,7 @@ const app = {
       themeManager.init();
     }
 
-    // Initialize Paper World Transitions and Doodles
-    if (window.paperTransitions) {
-      paperTransitions.init();
-    }
+    // Initialize Paper World Doodles
     if (window.paperDecorations) {
       paperDecorations.init();
     }
@@ -364,43 +361,16 @@ const app = {
   },
 
   async navigate(route, params = {}) {
-    if (window.paperTransitions && window.paperTransitions.isTransitioning) {
-      return; // Prevent overlapping transitions during rapid navigation
+    this.currentRoute = route;
+    this.routeParams = params;
+    const url = this.urlForRoute(route, params);
+    if (window.location.pathname !== url) window.history.pushState({ route, params }, '', url);
+    this.updateShellUI();
+    await this.renderCurrentView();
+    if (window.paperDecorations && typeof paperDecorations.applyPageDecorations === 'function') {
+      paperDecorations.applyPageDecorations();
     }
-
-    const titles = {
-      landing: 'Returning to Home...',
-      login: 'Opening Login Sheet...',
-      register: 'Opening Sign Up Sheet...',
-      dashboard: 'Turning to Dashboard...',
-      profile: 'Opening My Profile...',
-      roadmaps: 'Unfolding Career Roadmaps...',
-      'roadmap-detail': 'Opening Learning Journey...',
-      learning: 'Flipping to Learning Planner...',
-      projects: 'Viewing Recommended Projects...',
-      resume: 'Drafting Resume Sheet...',
-      portfolio: 'Opening Portfolio Pages...'
-    };
-    const label = titles[route] || 'Turning Page...';
-
-    const performNav = async () => {
-      this.currentRoute = route;
-      this.routeParams = params;
-      const url = this.urlForRoute(route, params);
-      if (window.location.pathname !== url) window.history.pushState({ route, params }, '', url);
-      this.updateShellUI();
-      await this.renderCurrentView();
-      if (window.paperDecorations && typeof paperDecorations.applyPageDecorations === 'function') {
-        paperDecorations.applyPageDecorations();
-      }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    if (window.paperTransitions) {
-      await paperTransitions.transition(performNav, label);
-    } else {
-      await performNav();
-    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   },
 
   routeFromLocation() {
@@ -434,33 +404,13 @@ const app = {
   async restoreHistoryRoute() {
     const target = this.routeFromLocation();
     const nextRoute = this.currentUser && (target.route === 'landing' || target.route === 'login' || target.route === 'register') ? 'dashboard' : target.route;
-    const titles = {
-      landing: 'Flipping to Home...',
-      dashboard: 'Turning to Dashboard...',
-      profile: 'Opening My Profile...',
-      roadmaps: 'Unfolding Roadmaps...',
-      'roadmap-detail': 'Opening Learning Journey...',
-      learning: 'Flipping to Learning Planner...',
-      projects: 'Viewing Recommended Projects...',
-      resume: 'Drafting Resume Sheet...',
-      portfolio: 'Opening Portfolio Pages...'
-    };
-    const label = titles[nextRoute] || 'Flipping Page...';
 
-    const performRestore = async () => {
-      this.currentRoute = nextRoute;
-      this.routeParams = target.params;
-      this.updateShellUI();
-      await this.renderCurrentView();
-      if (window.paperDecorations && typeof paperDecorations.applyPageDecorations === 'function') {
-        paperDecorations.applyPageDecorations();
-      }
-    };
-
-    if (window.paperTransitions) {
-      await paperTransitions.transition(performRestore, label);
-    } else {
-      await performRestore();
+    this.currentRoute = nextRoute;
+    this.routeParams = target.params;
+    this.updateShellUI();
+    await this.renderCurrentView();
+    if (window.paperDecorations && typeof paperDecorations.applyPageDecorations === 'function') {
+      paperDecorations.applyPageDecorations();
     }
   },
 
@@ -543,6 +493,10 @@ const app = {
         break;
       default:
         publicViewport.innerHTML = LandingView.render();
+    }
+
+    if (window.ModernSelect && typeof window.ModernSelect.upgradeAll === 'function') {
+      window.ModernSelect.upgradeAll();
     }
   },
 
@@ -649,14 +603,7 @@ const app = {
 
   closeModal() {
     const modal = document.getElementById('modal-root');
-    const modalBody = document.getElementById('modal-body');
-    if (window.paperTransitions && typeof paperTransitions.closeComponent === 'function') {
-      paperTransitions.closeComponent(modalBody, () => {
-        modal.classList.remove('active');
-      });
-    } else {
-      modal.classList.remove('active');
-    }
+    if (modal) modal.classList.remove('active');
   },
 
   toggleAiChat() {

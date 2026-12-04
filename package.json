@@ -8,7 +8,6 @@
     "dev": "node server/src/server.js",
     "test": "node server/src/scripts/verifyConnection.js",
     "test:e2e": "node scripts/test-e2e.js",
-    "test:paper-crunch": "node scripts/test-paper-crunch.js",
     "db:verify": "node server/src/scripts/verifyConnection.js",
     "seed": "node server/src/scripts/seedAtlas.js"
   },
