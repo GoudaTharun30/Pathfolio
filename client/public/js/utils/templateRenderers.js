@@ -3,7 +3,11 @@
  */
 
 const TemplateRenderers = {
-  renderResumeHTML(templateId = 'software-developer', profileData = {}, customConfig = {}) {
+  renderResumeHTML(templateId = 'onyx', profileData = {}, customConfig = {}) {
+    if (typeof ResumeTemplateRenderer !== 'undefined' && typeof ResumeDataMapper !== 'undefined') {
+      const normalized = ResumeDataMapper.hydrate(profileData?.basicInfo ? profileData : null, profileData);
+      return ResumeTemplateRenderer.render(templateId, normalized, customConfig);
+    }
     const basic = profileData.basicInfo || {};
     const name = basic.fullName || 'Your Full Name';
     const email = basic.email || 'developer@example.com';

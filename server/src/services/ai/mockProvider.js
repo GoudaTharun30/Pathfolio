@@ -59,15 +59,43 @@ const generatePortfolioConfig = (description) => {
 
 const generateResumeConfig = (description) => {
   const desc = description.toLowerCase();
-  const template = desc.includes('classic') ? 'classic' : desc.includes('minimal') ? 'minimal' : 'software-developer';
+  const isAts = desc.includes('ats') || desc.includes('fresher') || desc.includes('clean') || desc.includes('one-page') || desc.includes('one page');
+  const isBackend = desc.includes('backend') || desc.includes('database') || desc.includes('cloud') || desc.includes('devops');
+  const isProjectsFirst = desc.includes('project') || desc.includes('fresher') || desc.includes('academic');
+  const isTwoCol = desc.includes('two column') || desc.includes('sidebar') || desc.includes('creative') || desc.includes('modern');
+
+  let templateId = 'onyx';
+  if (isTwoCol) {
+    templateId = desc.includes('creative') ? 'azurill' : desc.includes('dark') || desc.includes('bold') ? 'gengar' : 'ditto';
+  } else if (isAts) {
+    templateId = desc.includes('classic') || desc.includes('executive') ? 'persian' : desc.includes('minimal') ? 'bronzor' : 'onyx';
+  } else if (desc.includes('card') || desc.includes('boxed')) {
+    templateId = 'lapras';
+  } else if (desc.includes('editorial')) {
+    templateId = 'smeargle';
+  }
+
+  const sectionOrder = isProjectsFirst
+    ? ['summary', 'projects', 'skills', 'experience', 'education', 'certifications', 'achievements']
+    : ['summary', 'experience', 'projects', 'skills', 'education', 'certifications', 'achievements'];
+
+  const accentColor = desc.includes('green') || desc.includes('emerald')
+    ? '#059669'
+    : desc.includes('purple') || desc.includes('indigo')
+      ? '#4f46e5'
+      : desc.includes('slate') || desc.includes('black') || isAts
+        ? '#1e293b'
+        : '#2563eb';
 
   return {
-    templateId: template,
-    focusArea: desc.includes('backend') ? 'Backend Development' : desc.includes('frontend') ? 'Frontend Development' : 'Full Stack Engineering',
-    fontStyle: 'Inter, Arial, sans-serif',
-    accentColor: '#1e293b',
-    spacing: 'compact',
-    sectionsOrder: ['summary', 'skills', 'projects', 'experience', 'education']
+    templateId,
+    focusArea: isBackend ? 'Backend & Cloud Engineering' : desc.includes('frontend') ? 'Frontend Engineering' : 'Software Engineering',
+    fontFamily: desc.includes('serif') || desc.includes('classic') ? 'Merriweather, Georgia, serif' : 'Inter, sans-serif',
+    accentColor,
+    sectionSpacing: isAts || desc.includes('one-page') || desc.includes('one page') ? 'compact' : 'normal',
+    layoutPreference: desc.includes('one-page') || desc.includes('one page') ? 'one-page' : 'auto',
+    sectionOrder,
+    explanation: `Selected "${templateId}" (${isTwoCol ? '2-column' : '1-column ATS-safe'}) with ${isProjectsFirst ? 'projects prioritized' : 'experience prioritized'} and ${isAts ? 'compact ATS-friendly spacing' : 'balanced spacing'}.`
   };
 };
 
