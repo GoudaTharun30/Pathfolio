@@ -59,11 +59,11 @@ module.exports = {
     const messages = [
       {
         role: 'system',
-        content: 'You return ONLY JSON objects representing resume configuration.'
+        content: 'You return ONLY valid JSON objects representing resume style configuration. Never invent user experience or skills.'
       },
       {
         role: 'user',
-        content: `User description: "${description}". Shape: {"templateId":"software-developer","focusArea":"Backend Development","fontStyle":"Inter, sans-serif","accentColor":"#1e293b","spacing":"compact"}`
+        content: `User description: "${description}". Allowed templateId: bronzor, kakuna, lapras, meowth, onyx, persian, porygon, rhyhorn, scizor, smeargle (1-col ATS-safe) or azurill, chikorita, ditgar, ditto, gengar, glalie, leafish, pikachu (2-col). Shape: {"templateId":"onyx","focusArea":"Backend Development","fontFamily":"Inter, sans-serif","accentColor":"#1e293b","sectionSpacing":"compact","layoutPreference":"one-page","sectionOrder":["summary","experience","projects","skills","education","certifications","achievements"],"explanation":"string"}`
       }
     ];
     const res = await callOpenAiApi(messages);

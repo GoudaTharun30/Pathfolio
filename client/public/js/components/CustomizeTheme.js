@@ -6,6 +6,33 @@
  */
 const CustomizeTheme = {
   isOpen: false,
+  _segments: {},
+
+  getSegmentPalette() {
+    const cfg = themeManager.config;
+    const isPaper = cfg.themeStyle === 'paper';
+    const isDark = cfg.mode === 'dark';
+
+    if (isPaper) {
+      return isDark
+        ? { trackColor: '#1E222A', thumbColor: '#F4F1EA', textColor: '#F4F1EA', activeTextColor: '#181A1E' }
+        : { trackColor: '#EFE9DC', thumbColor: '#171717', textColor: '#171717', activeTextColor: '#FDFAF4' };
+    }
+
+    return isDark
+      ? { trackColor: '#27272a', thumbColor: '#fafafa', textColor: '#fafafa', activeTextColor: '#18181b' }
+      : { trackColor: '#E2E8F0', thumbColor: '#0F172A', textColor: '#0F172A', activeTextColor: '#FFFFFF' };
+  },
+
+  updateSegmentPalettes() {
+    const p = this.getSegmentPalette();
+    document.querySelectorAll('#customize-theme-drawer .rubber-segment').forEach((el) => {
+      el.style.setProperty('--rs-track', p.trackColor);
+      el.style.setProperty('--rs-thumb', p.thumbColor);
+      el.style.setProperty('--rs-ink', p.textColor);
+      el.style.setProperty('--rs-ink-active', p.activeTextColor);
+    });
+  },
 
   render() {
     const cfg = themeManager.config;
@@ -27,86 +54,29 @@ const CustomizeTheme = {
         </div>
 
         <div class="customize-drawer-body">
+          <!-- 0. Theme Style Experience (Paper World vs Normal Theme) -->
+          <div class="customize-section" style="background: rgba(185, 221, 240, 0.2); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+            <label class="customize-label" style="font-weight: 700;"><i class="fa-solid fa-wand-magic-sparkles"></i> Experience Mode</label>
+            <div id="rs-theme-style"></div>
+            <p id="experience-mode-hint" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.5rem; margin-bottom: 0;">
+              ${cfg.themeStyle === 'paper' ? '✨ Interactive hand-drawn sketchbook theme with 3D paper depth.' : 'Modern clean developer dashboard.'}
+            </p>
+          </div>
+
           <!-- 1. Appearance Section -->
           <div class="customize-section">
             <label class="customize-label"><i class="fa-solid fa-sun-moon"></i> Appearance</label>
-            <div class="toggle-group">
-              <button class="toggle-btn ${!isDark ? 'active' : ''}" onclick="themeManager.updateConfig({ mode: 'light' }); CustomizeTheme.refresh();">
-                <i class="fa-solid fa-sun"></i> Light
-              </button>
-              <button class="toggle-btn ${isDark ? 'active' : ''}" onclick="themeManager.updateConfig({ mode: 'dark' }); CustomizeTheme.refresh();">
-                <i class="fa-solid fa-moon"></i> Dark
-              </button>
-            </div>
+            <div id="rs-appearance"></div>
           </div>
 
           <!-- 2. Background Mode Section -->
           <div class="customize-section">
             <label class="customize-label"><i class="fa-solid fa-image"></i> Background</label>
-            <div class="toggle-group mb-2">
-              <button class="toggle-btn ${cfg.bgType === 'default' ? 'active' : ''}" onclick="themeManager.updateConfig({ bgType: 'default' }); CustomizeTheme.refresh();">
-                Default
-              </button>
-              <button class="toggle-btn ${cfg.bgType === 'image' ? 'active' : ''}" onclick="themeManager.updateConfig({ bgType: 'image' }); CustomizeTheme.refresh();">
-                Image
-              </button>
-              <button class="toggle-btn ${cfg.bgType === 'wallpaper' ? 'active' : ''}" onclick="themeManager.updateConfig({ bgType: 'wallpaper' }); CustomizeTheme.refresh();">
-                Live Wallpaper
-              </button>
+            <div id="rs-bg-type" class="mb-2"></div>
+
+            <div id="bg-media-upload-area">
+              ${this.renderBgMediaControls(cfg)}
             </div>
-
-            ${cfg.bgType === 'image' ? `
-              <div class="media-upload-box">
-                ${cfg.bgImage ? `
-                  <div class="media-preview-container">
-                    <img src="${cfg.bgImage}" class="media-preview-img" alt="Background preview" />
-                    <button class="btn btn-secondary btn-sm" onclick="CustomizeTheme.removeImage()">
-                      <i class="fa-solid fa-trash"></i> Remove
-                    </button>
-                  </div>
-                  <div class="form-group mt-2">
-                    <label class="form-label" style="font-size: 0.8rem;">Background Fit</label>
-                    <div class="toggle-group">
-                      <button class="toggle-btn ${cfg.bgPosition === 'cover' ? 'active' : ''}" onclick="themeManager.updateConfig({ bgPosition: 'cover' }); CustomizeTheme.refresh();">Cover</button>
-                      <button class="toggle-btn ${cfg.bgPosition === 'contain' ? 'active' : ''}" onclick="themeManager.updateConfig({ bgPosition: 'contain' }); CustomizeTheme.refresh();">Contain</button>
-                      <button class="toggle-btn ${cfg.bgPosition === 'center' ? 'active' : ''}" onclick="themeManager.updateConfig({ bgPosition: 'center' }); CustomizeTheme.refresh();">Center</button>
-                    </div>
-                  </div>
-                ` : `
-                  <label class="upload-dropzone">
-                    <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 0.4rem;"></i>
-                    <strong style="font-size: 0.9rem;">+ Add Background</strong>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">Supports JPG, PNG, WEBP (Max 8MB)</span>
-                    <input type="file" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="CustomizeTheme.onImageSelected(event)" />
-                  </label>
-                `}
-              </div>
-            ` : ''}
-
-            ${cfg.bgType === 'wallpaper' ? `
-              <div class="media-upload-box">
-                ${cfg.liveWallpaper ? `
-                  <div class="media-preview-container">
-                    <video src="${cfg.liveWallpaper}" class="media-preview-img" muted loop autoplay></video>
-                    <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 0.5rem;">
-                      <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="CustomizeTheme.removeVideo()">
-                        <i class="fa-solid fa-trash"></i> Remove Video
-                      </button>
-                      <button class="btn ${cfg.liveWallpaperEnabled ? 'btn-outline' : 'btn-primary'} btn-sm" style="flex: 1;" onclick="themeManager.updateConfig({ liveWallpaperEnabled: !${cfg.liveWallpaperEnabled} }); CustomizeTheme.refresh();">
-                        ${cfg.liveWallpaperEnabled ? 'Disable Live' : 'Enable Live'}
-                      </button>
-                    </div>
-                  </div>
-                ` : `
-                  <label class="upload-dropzone">
-                    <i class="fa-solid fa-film" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 0.4rem;"></i>
-                    <strong style="font-size: 0.9rem;">+ Add Live Wallpaper</strong>
-                    <span style="font-size: 0.75rem; color: var(--text-muted);">Supports MP4, WebM (Max 20MB)</span>
-                    <input type="file" accept="video/mp4,video/webm" style="display: none;" onchange="CustomizeTheme.onVideoSelected(event)" />
-                  </label>
-                `}
-              </div>
-            ` : ''}
 
             <!-- Background Overlay Darkness Slider -->
             <div class="form-group mt-3 mb-1">
@@ -141,20 +111,7 @@ const CustomizeTheme = {
           <!-- 4. Card Style Section -->
           <div class="customize-section">
             <label class="customize-label"><i class="fa-solid fa-layer-group"></i> Card Style</label>
-            <div class="toggle-group">
-              <button class="toggle-btn ${cfg.cardStyle === 'clean' ? 'active' : ''}" onclick="themeManager.updateConfig({ cardStyle: 'clean' }); CustomizeTheme.refresh();">
-                Clean
-              </button>
-              <button class="toggle-btn ${cfg.cardStyle === 'elevated' ? 'active' : ''}" onclick="themeManager.updateConfig({ cardStyle: 'elevated' }); CustomizeTheme.refresh();">
-                Elevated
-              </button>
-              <button class="toggle-btn ${cfg.cardStyle === 'glass' ? 'active' : ''}" onclick="themeManager.updateConfig({ cardStyle: 'glass' }); CustomizeTheme.refresh();">
-                Glass
-              </button>
-              <button class="toggle-btn ${cfg.cardStyle === 'transparent' ? 'active' : ''}" onclick="themeManager.updateConfig({ cardStyle: 'transparent' }); CustomizeTheme.refresh();">
-                Transparent
-              </button>
-            </div>
+            <div id="rs-card-style"></div>
           </div>
 
           <!-- Component Transparency Meter -->
@@ -173,33 +130,13 @@ const CustomizeTheme = {
           <!-- 5. Border Radius Section -->
           <div class="customize-section">
             <label class="customize-label"><i class="fa-solid fa-border-all"></i> Border Radius</label>
-            <div class="toggle-group">
-              <button class="toggle-btn ${cfg.borderRadius === 'small' ? 'active' : ''}" onclick="themeManager.updateConfig({ borderRadius: 'small' }); CustomizeTheme.refresh();">
-                Small
-              </button>
-              <button class="toggle-btn ${cfg.borderRadius === 'medium' ? 'active' : ''}" onclick="themeManager.updateConfig({ borderRadius: 'medium' }); CustomizeTheme.refresh();">
-                Medium
-              </button>
-              <button class="toggle-btn ${cfg.borderRadius === 'large' ? 'active' : ''}" onclick="themeManager.updateConfig({ borderRadius: 'large' }); CustomizeTheme.refresh();">
-                Large
-              </button>
-            </div>
+            <div id="rs-border-radius"></div>
           </div>
 
           <!-- 6. Animations Section -->
           <div class="customize-section">
             <label class="customize-label"><i class="fa-solid fa-wand-magic"></i> Animations</label>
-            <div class="toggle-group">
-              <button class="toggle-btn ${cfg.animations === 'off' ? 'active' : ''}" onclick="themeManager.updateConfig({ animations: 'off' }); CustomizeTheme.refresh();">
-                Off
-              </button>
-              <button class="toggle-btn ${cfg.animations === 'subtle' ? 'active' : ''}" onclick="themeManager.updateConfig({ animations: 'subtle' }); CustomizeTheme.refresh();">
-                Subtle
-              </button>
-              <button class="toggle-btn ${cfg.animations === 'smooth' ? 'active' : ''}" onclick="themeManager.updateConfig({ animations: 'smooth' }); CustomizeTheme.refresh();">
-                Smooth
-              </button>
-            </div>
+            <div id="rs-animations"></div>
           </div>
 
           <!-- 7. My Themes Section -->
@@ -274,6 +211,230 @@ const CustomizeTheme = {
     else this.open();
   },
 
+  renderBgMediaControls(cfg) {
+    if (cfg.bgType === 'image') {
+      return `
+        <div class="media-upload-box">
+          ${cfg.bgImage ? `
+            <div class="media-preview-container">
+              <img src="${cfg.bgImage}" class="media-preview-img" alt="Background preview" />
+              <button class="btn btn-secondary btn-sm" onclick="CustomizeTheme.removeImage()">
+                <i class="fa-solid fa-trash"></i> Remove
+              </button>
+            </div>
+            <div class="form-group mt-2">
+              <label class="form-label" style="font-size: 0.8rem;">Background Fit</label>
+              <div id="rs-bg-fit"></div>
+            </div>
+          ` : `
+            <label class="upload-dropzone">
+              <i class="fa-solid fa-cloud-arrow-up" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 0.4rem;"></i>
+              <strong style="font-size: 0.9rem;">+ Add Background</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Supports JPG, PNG, WEBP (Max 8MB)</span>
+              <input type="file" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="CustomizeTheme.onImageSelected(event)" />
+            </label>
+          `}
+        </div>
+      `;
+    }
+
+    if (cfg.bgType === 'wallpaper') {
+      return `
+        <div class="media-upload-box">
+          ${cfg.liveWallpaper ? `
+            <div class="media-preview-container">
+              <video src="${cfg.liveWallpaper}" class="media-preview-img" muted loop autoplay></video>
+              <div style="display: flex; gap: 0.5rem; width: 100%; margin-top: 0.5rem;">
+                <button class="btn btn-secondary btn-sm" style="flex: 1;" onclick="CustomizeTheme.removeVideo()">
+                  <i class="fa-solid fa-trash"></i> Remove Video
+                </button>
+                <button class="btn ${cfg.liveWallpaperEnabled ? 'btn-outline' : 'btn-primary'} btn-sm" style="flex: 1;" onclick="themeManager.updateConfig({ liveWallpaperEnabled: !${cfg.liveWallpaperEnabled} }); CustomizeTheme.refresh();">
+                  ${cfg.liveWallpaperEnabled ? 'Disable Live' : 'Enable Live'}
+                </button>
+              </div>
+            </div>
+          ` : `
+            <label class="upload-dropzone">
+              <i class="fa-solid fa-film" style="font-size: 1.5rem; color: var(--primary); margin-bottom: 0.4rem;"></i>
+              <strong style="font-size: 0.9rem;">+ Add Live Wallpaper</strong>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">Supports MP4, WebM (Max 20MB)</span>
+              <input type="file" accept="video/mp4,video/webm" style="display: none;" onchange="CustomizeTheme.onVideoSelected(event)" />
+            </label>
+          `}
+        </div>
+      `;
+    }
+
+    return '';
+  },
+
+  destroySegments() {
+    Object.values(this._segments).forEach((seg) => seg && seg.destroy && seg.destroy());
+    this._segments = {};
+  },
+
+  mountBgFitSegment() {
+    const bgFitEl = document.getElementById('rs-bg-fit');
+    if (!bgFitEl || !window.RubberSegment) return;
+    if (this._segments.bgFit) {
+      this._segments.bgFit.destroy();
+      delete this._segments.bgFit;
+    }
+    const cfg = themeManager.config;
+    const palette = this.getSegmentPalette();
+    this._segments.bgFit = new RubberSegment(bgFitEl, {
+      ...palette,
+      items: [
+        { value: 'cover', label: 'Cover' },
+        { value: 'contain', label: 'Contain' },
+        { value: 'center', label: 'Center' }
+      ],
+      value: cfg.bgPosition || 'cover',
+      size: 'sm',
+      radius: 8,
+      inset: 3,
+      equalSlots: true,
+      stretch: 100,
+      squash: 3,
+      speed: 1,
+      glide: 75,
+      draggable: true,
+      ariaLabel: 'Background Fit',
+      onChange: (val) => themeManager.updateConfig({ bgPosition: val })
+    });
+  },
+
+  mountSegments() {
+    if (!window.RubberSegment) return;
+    this.destroySegments();
+
+    const cfg = themeManager.config;
+    const palette = this.getSegmentPalette();
+    const common = {
+      ...palette,
+      size: 'md',
+      radius: 10,
+      inset: 3,
+      equalSlots: true,
+      stretch: 100,
+      squash: 3,
+      speed: 1,
+      glide: 75,
+      draggable: true
+    };
+
+    const styleEl = document.getElementById('rs-theme-style');
+    if (styleEl) {
+      this._segments.themeStyle = new RubberSegment(styleEl, {
+        ...common,
+        items: [
+          { value: 'paper', label: '📜 Paper World' },
+          { value: 'original', label: '💻 Normal Theme' }
+        ],
+        value: cfg.themeStyle === 'paper' ? 'paper' : 'original',
+        ariaLabel: 'Experience Mode',
+        onChange: (val) => {
+          themeManager.setThemeStyle(val);
+          const hint = document.getElementById('experience-mode-hint');
+          if (hint) {
+            hint.textContent = val === 'paper'
+              ? '✨ Interactive hand-drawn sketchbook theme with 3D paper depth.'
+              : 'Modern clean developer dashboard.';
+          }
+          this.updateSegmentPalettes();
+        }
+      });
+    }
+
+    const appEl = document.getElementById('rs-appearance');
+    if (appEl) {
+      this._segments.mode = new RubberSegment(appEl, {
+        ...common,
+        items: [
+          { value: 'light', label: 'Light', icon: '<i class="fa-solid fa-sun"></i>' },
+          { value: 'dark', label: 'Dark', icon: '<i class="fa-solid fa-moon"></i>' }
+        ],
+        value: cfg.mode === 'dark' ? 'dark' : 'light',
+        ariaLabel: 'Appearance Mode',
+        onChange: (val) => {
+          themeManager.updateConfig({ mode: val });
+          this.updateSegmentPalettes();
+        }
+      });
+    }
+
+    const bgEl = document.getElementById('rs-bg-type');
+    if (bgEl) {
+      this._segments.bgType = new RubberSegment(bgEl, {
+        ...common,
+        items: [
+          { value: 'default', label: 'Default' },
+          { value: 'image', label: 'Image' },
+          { value: 'wallpaper', label: 'Live Wallpaper' }
+        ],
+        value: cfg.bgType || 'default',
+        ariaLabel: 'Background Mode',
+        onChange: (val) => {
+          themeManager.updateConfig({ bgType: val });
+          const area = document.getElementById('bg-media-upload-area');
+          if (area) {
+            area.innerHTML = this.renderBgMediaControls(themeManager.config);
+            this.mountBgFitSegment();
+          }
+        }
+      });
+    }
+
+    const cardEl = document.getElementById('rs-card-style');
+    if (cardEl) {
+      this._segments.cardStyle = new RubberSegment(cardEl, {
+        ...common,
+        size: 'sm',
+        items: [
+          { value: 'clean', label: 'Clean' },
+          { value: 'elevated', label: 'Elevated' },
+          { value: 'glass', label: 'Glass' },
+          { value: 'transparent', label: 'Transparent' }
+        ],
+        value: cfg.cardStyle || 'clean',
+        ariaLabel: 'Card Style',
+        onChange: (val) => themeManager.updateConfig({ cardStyle: val })
+      });
+    }
+
+    const radiusEl = document.getElementById('rs-border-radius');
+    if (radiusEl) {
+      this._segments.borderRadius = new RubberSegment(radiusEl, {
+        ...common,
+        items: [
+          { value: 'small', label: 'Small' },
+          { value: 'medium', label: 'Medium' },
+          { value: 'large', label: 'Large' }
+        ],
+        value: cfg.borderRadius || 'medium',
+        ariaLabel: 'Border Radius',
+        onChange: (val) => themeManager.updateConfig({ borderRadius: val })
+      });
+    }
+
+    const animEl = document.getElementById('rs-animations');
+    if (animEl) {
+      this._segments.animations = new RubberSegment(animEl, {
+        ...common,
+        items: [
+          { value: 'off', label: 'Off' },
+          { value: 'subtle', label: 'Subtle' },
+          { value: 'smooth', label: 'Smooth' }
+        ],
+        value: cfg.animations || 'subtle',
+        ariaLabel: 'Animations',
+        onChange: (val) => themeManager.updateConfig({ animations: val })
+      });
+    }
+
+    this.mountBgFitSegment();
+  },
+
   mount() {
     let container = document.getElementById('customize-drawer-container');
     if (!container) {
@@ -281,7 +442,9 @@ const CustomizeTheme = {
       container.id = 'customize-drawer-container';
       document.body.appendChild(container);
     }
+    this.destroySegments();
     container.innerHTML = this.render();
+    this.mountSegments();
   },
 
   refresh() {

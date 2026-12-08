@@ -6,3 +6,15 @@ dump/
 backup*/
 *.dump
 
+# Test artifacts and E2E output
+test-results/
+
+# OS / editor artifacts
+Thumbs.db
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+build/
+

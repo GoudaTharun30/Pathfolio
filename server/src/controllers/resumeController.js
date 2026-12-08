@@ -3,6 +3,27 @@ const Resume = require('../models/Resume');
 const Profile = require('../models/Profile');
 const aiService = require('../services/ai/aiService');
 
+const DEFAULT_SECTION_ORDER = [
+  'summary',
+  'experience',
+  'projects',
+  'education',
+  'skills',
+  'certifications',
+  'achievements'
+];
+
+const DEFAULT_CUSTOM_CONFIG = {
+  focusArea: 'Software Engineering',
+  fontFamily: 'Inter, sans-serif',
+  fontSize: 11.5,
+  headingFontSize: 13,
+  accentColor: '#2563eb',
+  sectionSpacing: 'normal',
+  pageMargin: 'standard',
+  layoutPreference: 'auto'
+};
+
 const getResume = async (req, res, next) => {
   try {
     const userId = req.user.id;
@@ -20,13 +41,12 @@ const getResume = async (req, res, next) => {
 
     if (!resumeData) {
       resumeData = {
-        templateId: 'software-developer',
-        customConfig: {
-          focusArea: 'Software Engineering',
-          fontStyle: 'Inter, sans-serif',
-          accentColor: '#1e293b',
-          spacing: 'compact'
-        }
+        templateId: 'onyx',
+        versionName: 'Primary Resume',
+        customConfig: { ...DEFAULT_CUSTOM_CONFIG },
+        resumeData: null,
+        sectionOrder: [...DEFAULT_SECTION_ORDER],
+        hiddenSections: []
       };
     }
 
@@ -42,27 +62,51 @@ const getResume = async (req, res, next) => {
 const saveResume = async (req, res, next) => {
   try {
     const userId = req.user.id;
-    const { templateId, customConfig } = req.body;
+    const {
+      templateId,
+      customConfig,
+      resumeData,
+      sectionOrder,
+      hiddenSections,
+      versionName
+    } = req.body;
     const { useMemoryStore } = getDbState();
+
+    const updateFields = {
+      updatedAt: new Date()
+    };
+    if (templateId !== undefined) updateFields.templateId = String(templateId);
+    if (customConfig !== undefined) updateFields.customConfig = customConfig;
+    if (resumeData !== undefined) updateFields.resumeData = resumeData;
+    if (Array.isArray(sectionOrder)) updateFields.sectionOrder = sectionOrder;
+    if (Array.isArray(hiddenSections)) updateFields.hiddenSections = hiddenSections;
+    if (versionName !== undefined) updateFields.versionName = String(versionName);
 
     if (useMemoryStore) {
       let r = memoryStore.resumes.find(item => item.userId === userId);
       if (r) {
-        if (templateId) r.templateId = templateId;
-        if (customConfig) r.customConfig = customConfig;
-        r.updatedAt = new Date();
+        Object.assign(r, updateFields);
       } else {
-        r = { userId, templateId: templateId || 'software-developer', customConfig: customConfig || {}, updatedAt: new Date() };
+        r = {
+          userId,
+          versionName: 'Primary Resume',
+          templateId: 'onyx',
+          customConfig: { ...DEFAULT_CUSTOM_CONFIG },
+          resumeData: null,
+          sectionOrder: [...DEFAULT_SECTION_ORDER],
+          hiddenSections: [],
+          ...updateFields
+        };
         memoryStore.resumes.push(r);
       }
-      return res.json({ message: 'Resume configuration saved!', resume: r });
+      return res.json({ message: 'Resume design saved!', resume: r });
     } else {
       const r = await Resume.findOneAndUpdate(
         { userId },
-        { $set: { templateId, customConfig, updatedAt: new Date() } },
+        { $set: updateFields },
         { new: true, upsert: true }
       );
-      return res.json({ message: 'Resume configuration saved!', resume: r });
+      return res.json({ message: 'Resume design saved!', resume: r });
     }
   } catch (error) {
     next(error);

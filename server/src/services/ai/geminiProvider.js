@@ -65,13 +65,21 @@ Return ONLY valid raw JSON without markdown formatting backticks.`;
   },
 
   generateResumeConfig: async (description) => {
-    const prompt = `Convert this resume style request into a valid JSON object:
+    const prompt = `Convert this resume style request into a valid JSON object.
+Available templateId values:
+- One-column ATS-safe: "bronzor", "kakuna", "lapras", "meowth", "onyx", "persian", "porygon", "rhyhorn", "scizor", "smeargle"
+- Two-column: "azurill", "chikorita", "ditgar", "ditto", "gengar", "glalie", "leafish", "pikachu"
+
+Return JSON matching this exact shape:
 {
-  "templateId": "software-developer" | "classic" | "minimal" | "modern" | "professional",
+  "templateId": "onyx",
   "focusArea": "string",
-  "fontStyle": "string",
+  "fontFamily": "Inter, sans-serif" | "Merriweather, Georgia, serif" | "Roboto, sans-serif" | "Outfit, sans-serif",
   "accentColor": "#hexcode",
-  "spacing": "compact" | "normal"
+  "sectionSpacing": "compact" | "normal" | "relaxed",
+  "layoutPreference": "auto" | "one-page",
+  "sectionOrder": ["summary", "experience", "projects", "education", "skills", "certifications", "achievements"],
+  "explanation": "Brief 1-sentence reason for this layout without inventing any user experience or skills"
 }
 User Request: "${description}"
 Return ONLY valid raw JSON without markdown formatting backticks.`;
