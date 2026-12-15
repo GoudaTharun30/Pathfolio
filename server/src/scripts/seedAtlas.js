@@ -14,6 +14,7 @@ const { sanitizeMongoUri, getTargetDbInfo } = require('../config/database');
 const CareerRoadmap = require('../models/CareerRoadmap');
 const ProjectRecommendation = require('../models/ProjectRecommendation');
 const seedData = require('../seeds/seedData');
+const { upsertRoadmapsMongo, upsertProjectsMongo } = require('../services/roadmapSeeder');
 
 // Ensure reliable DNS resolution for MongoDB Atlas SRV records on Windows networks
 try {
@@ -52,25 +53,17 @@ async function seedDatabase() {
     console.log('✅ Connected successfully.');
     console.log('----------------------------------------------------');
 
-    // 1. Seed Career Roadmaps
-    const existingRoadmaps = await CareerRoadmap.countDocuments();
-    if (existingRoadmaps === 0) {
-      console.log(`🌱 Inserting ${seedData.roadmaps.length} Career Roadmaps...`);
-      await CareerRoadmap.insertMany(seedData.roadmaps);
-      console.log(`✅ ${seedData.roadmaps.length} Career Roadmaps seeded successfully!`);
-    } else {
-      console.log(`ℹ️ Career Roadmaps already present (${existingRoadmaps} found). Skipping.`);
-    }
+    // 1. Idempotent Upsert Career Roadmaps
+    console.log(`🌱 Upserting ${seedData.roadmaps.length} Career Roadmaps...`);
+    const roadmapStats = await upsertRoadmapsMongo(seedData.roadmaps);
+    const totalRoadmapsInDb = await CareerRoadmap.countDocuments();
+    console.log(`✅ Career Roadmaps synced (total in DB: ${totalRoadmapsInDb}, inserted: ${roadmapStats.upserted}, updated: ${roadmapStats.modified}, unchanged: ${roadmapStats.skipped}).`);
 
-    // 2. Seed Project Recommendations
-    const existingProjects = await ProjectRecommendation.countDocuments();
-    if (existingProjects === 0) {
-      console.log(`🌱 Inserting ${seedData.projects.length} Project Recommendations...`);
-      await ProjectRecommendation.insertMany(seedData.projects);
-      console.log(`✅ ${seedData.projects.length} Project Recommendations seeded successfully!`);
-    } else {
-      console.log(`ℹ️ Project Recommendations already present (${existingProjects} found). Skipping.`);
-    }
+    // 2. Idempotent Upsert Project Recommendations
+    console.log(`🌱 Upserting ${seedData.projects.length} Project Recommendations...`);
+    const projectStats = await upsertProjectsMongo(seedData.projects);
+    const totalProjectsInDb = await ProjectRecommendation.countDocuments();
+    console.log(`✅ Project Recommendations synced (total in DB: ${totalProjectsInDb}, inserted: ${projectStats.upserted}, updated: ${projectStats.modified}, unchanged: ${projectStats.skipped}).`);
 
     // 3. Sync Indexes
     console.log('⚙️ Synchronizing collection indexes...');
