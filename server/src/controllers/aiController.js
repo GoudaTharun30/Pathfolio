@@ -1,6 +1,6 @@
 const { getDbState, memoryStore } = require('../config/database');
 const Profile = require('../models/Profile');
-const LearningPlan = require('../models/LearningPlan');
+const UserLearningPath = require('../models/UserLearningPath');
 const aiService = require('../services/ai/aiService');
 
 const chatWithAi = async (req, res, next) => {
@@ -13,22 +13,25 @@ const chatWithAi = async (req, res, next) => {
     }
 
     const { useMemoryStore } = getDbState();
-    let profileData, planData;
+    let profileData, activePath;
 
     if (useMemoryStore) {
-      profileData = memoryStore.profiles.find(p => p.userId === userId);
-      planData = memoryStore.learningPlans.find(lp => lp.userId === userId);
+      profileData = (memoryStore.profiles || []).find(p => p.userId === userId);
+      const userPaths = (memoryStore.learningPlans || []).filter(lp => lp.userId === userId);
+      activePath = userPaths.find(p => p.isActive) || userPaths[0] || null;
     } else {
-      profileData = await Profile.findOne({ userId });
-      planData = await LearningPlan.findOne({ userId });
+      profileData = await Profile.findOne({ userId }).lean();
+      activePath = await UserLearningPath.findOne({ userId, isActive: true }).lean()
+        || await UserLearningPath.findOne({ userId }).sort({ createdAt: -1 }).lean();
     }
 
-    const completedTasksCount = planData?.tasks?.filter(t => t.completed)?.length || 0;
-    const totalTasksCount = planData?.tasks?.length || 0;
+    const allTopics = (activePath?.weeks || []).flatMap(w => w.topics || []).filter(t => t.type !== 'milestone');
+    const completedTasksCount = allTopics.filter(t => t.completed || t.isCompleted).length;
+    const totalTasksCount = allTopics.length;
 
     const userContext = {
       fullName: profileData?.basicInfo?.fullName || req.user.name,
-      activeRoadmapTitle: planData?.roadmapTitle || 'Full Stack Developer',
+      activeRoadmapTitle: activePath?.roadmapTitle || 'Full Stack Developer',
       skills: profileData?.skills || ['HTML5', 'CSS3', 'JavaScript'],
       learningProgress: `${completedTasksCount}/${totalTasksCount} tasks completed`
     };
