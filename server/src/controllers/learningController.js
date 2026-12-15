@@ -1,13 +1,15 @@
 const { getDbState, memoryStore } = require('../config/database');
 const UserLearningPath = require('../models/UserLearningPath');
 const CareerRoadmap = require('../models/CareerRoadmap');
+const Profile = require('../models/Profile');
 const seedData = require('../seeds/seedData');
 const plannerAlgorithm = require('../services/plannerAlgorithm');
+const { upsertRoadmapsMongo, ensureMemoryRoadmaps } = require('../services/roadmapSeeder');
 
 const generatePersonalizedPath = async (req, res, next) => {
   try {
     const userId = req.user.id;
-    const { roadmapSlug, durationLabel, durationWeeks, dailyHoursLabel, hoursPerWeek } = req.body;
+    const { roadmapSlug, durationLabel, durationWeeks, dailyHoursLabel, hoursPerWeek, knownSkills } = req.body;
 
     if (!roadmapSlug) {
       return res.status(400).json({ error: 'Roadmap slug is required.' });
@@ -15,11 +17,19 @@ const generatePersonalizedPath = async (req, res, next) => {
 
     const { useMemoryStore } = getDbState();
     let roadmap;
+    let profile = null;
 
     if (useMemoryStore) {
-      roadmap = memoryStore.roadmaps.find(r => r.slug === roadmapSlug) || seedData.roadmaps.find(r => r.slug === roadmapSlug);
+      const memRoadmaps = ensureMemoryRoadmaps(memoryStore, seedData.roadmaps);
+      roadmap = memRoadmaps.find(r => r.slug === roadmapSlug);
+      profile = (memoryStore.profiles || []).find(p => p.userId === userId) || null;
     } else {
-      roadmap = await CareerRoadmap.findOne({ slug: roadmapSlug });
+      roadmap = await CareerRoadmap.findOne({ slug: roadmapSlug }).lean();
+      if (!roadmap) {
+        await upsertRoadmapsMongo(seedData.roadmaps);
+        roadmap = await CareerRoadmap.findOne({ slug: roadmapSlug }).lean();
+      }
+      profile = await Profile.findOne({ userId }).lean();
     }
 
     if (!roadmap) {
@@ -28,29 +38,32 @@ const generatePersonalizedPath = async (req, res, next) => {
 
     const weeks = Number(durationWeeks) || 12;
     const hpw = Number(hoursPerWeek) || 14;
+    const effectiveKnownSkills = Array.isArray(knownSkills) ? knownSkills : (profile?.skills || []);
 
-    // Run priority time-based scheduling algorithm
-    const scheduleResult = plannerAlgorithm.generatePersonalizedSchedule(roadmap, weeks, hpw);
+    // Run topological + hours-based scheduling algorithm
+    const scheduleResult = plannerAlgorithm.generatePersonalizedSchedule(roadmap, weeks, hpw, {
+      knownSkills: effectiveKnownSkills
+    });
 
     const newPath = {
       _id: 'path_' + Date.now(),
       userId,
       roadmapSlug: roadmap.slug,
       roadmapTitle: roadmap.title,
-      durationLabel: durationLabel || '3 Months',
+      durationLabel: durationLabel || `${weeks} Weeks`,
       durationWeeks: weeks,
-      dailyHoursLabel: dailyHoursLabel || '2 hours/day',
+      dailyHoursLabel: dailyHoursLabel || `${hpw} hrs/week`,
       hoursPerWeek: hpw,
       totalCapacityHours: scheduleResult.totalCapacityHours,
       progress: 0,
       isActive: true,
+      coverage: scheduleResult.coverage,
       weeks: scheduleResult.weeks,
       createdAt: new Date()
     };
 
     if (useMemoryStore) {
       if (!memoryStore.learningPlans) memoryStore.learningPlans = [];
-      // Deactivate previous paths for this user
       memoryStore.learningPlans.forEach(p => { if (p.userId === userId) p.isActive = false; });
       memoryStore.learningPlans.push(newPath);
       return res.status(201).json({ message: `Personalized Learning Path for ${roadmap.title} created!`, path: newPath });
@@ -77,34 +90,7 @@ const getUserLearningPaths = async (req, res, next) => {
       paths = await UserLearningPath.find({ userId }).sort({ createdAt: -1 });
     }
 
-    // If user has no path yet, generate default Full Stack path
-    if (!paths.length) {
-      const defaultRoadmap = seedData.roadmaps[0];
-      const sched = plannerAlgorithm.generatePersonalizedSchedule(defaultRoadmap, 12, 14);
-      const defaultPath = {
-        _id: 'path_default_' + userId,
-        userId,
-        roadmapSlug: defaultRoadmap.slug,
-        roadmapTitle: defaultRoadmap.title,
-        durationLabel: '3 Months',
-        durationWeeks: 12,
-        dailyHoursLabel: '2 hours/day',
-        hoursPerWeek: 14,
-        totalCapacityHours: sched.totalCapacityHours,
-        progress: 0,
-        isActive: true,
-        weeks: sched.weeks,
-        createdAt: new Date()
-      };
-
-      if (useMemoryStore) {
-        memoryStore.learningPlans.push(defaultPath);
-      } else {
-        await UserLearningPath.create(defaultPath);
-      }
-      paths = [defaultPath];
-    }
-
+    // Do not silently create a default path; return [] until the user explicitly starts a roadmap
     res.json(paths);
   } catch (error) {
     next(error);
@@ -123,7 +109,7 @@ const toggleTopicCompletion = async (req, res, next) => {
 
     let path;
     if (useMemoryStore) {
-      path = memoryStore.learningPlans.find(p => p._id.toString() === pathId && p.userId === userId);
+      path = (memoryStore.learningPlans || []).find(p => p._id.toString() === pathId && p.userId === userId);
     } else {
       path = await UserLearningPath.findOne({ _id: pathId, userId });
     }
@@ -134,16 +120,18 @@ const toggleTopicCompletion = async (req, res, next) => {
 
     let totalTopics = 0;
     let completedTopics = 0;
-
     let topicFound = false;
+
     path.weeks.forEach(w => {
       w.topics.forEach(t => {
         if (t.topicId === topicId) {
           t.completed = !t.completed;
           topicFound = true;
         }
-        totalTopics++;
-        if (t.completed) completedTopics++;
+        if (t.type !== 'milestone') {
+          totalTopics++;
+          if (t.completed) completedTopics++;
+        }
       });
     });
 
@@ -151,8 +139,7 @@ const toggleTopicCompletion = async (req, res, next) => {
       return res.status(404).json({ error: 'Topic is not part of this learning path.' });
     }
 
-    const newProgress = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
-    path.progress = newProgress;
+    path.progress = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
 
     if (!useMemoryStore && path.save) {
       await path.save();
@@ -171,7 +158,7 @@ const setActivePath = async (req, res, next) => {
     const { useMemoryStore } = getDbState();
 
     if (useMemoryStore) {
-      memoryStore.learningPlans.forEach(p => {
+      (memoryStore.learningPlans || []).forEach(p => {
         if (p.userId === userId) {
           p.isActive = (p._id.toString() === pathId);
         }
