@@ -42,7 +42,7 @@ const AuthView = {
           </form>
 
           <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
-            Don't have an account yet? <a href="#" onclick="app.openSignUp(); return false;">Sign Up</a>
+            Don't have an account yet? <a href="/register" onclick="event.preventDefault(); app.openSignUp();">Sign Up</a>
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@ const AuthView = {
           </form>
 
           <div style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem; color: var(--text-muted);">
-            Already have an account? <a href="#" onclick="app.openSignIn(); return false;">Log In</a>
+            Already have an account? <a href="/login" onclick="event.preventDefault(); app.openSignIn();">Log In</a>
           </div>
         </div>
       </div>

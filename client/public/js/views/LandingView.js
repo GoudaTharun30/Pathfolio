@@ -312,7 +312,7 @@ const LandingView = {
           <div class="container">
             <div class="footer-grid">
               <div class="footer-col">
-                <a href="#home" class="logo" style="margin-bottom: 1rem; display: inline-flex;" onclick="app.navigate('landing'); return false;">
+                <a href="/" class="logo" style="margin-bottom: 1rem; display: inline-flex;" onclick="event.preventDefault(); app.navigate('landing');">
                   <i class="fa-solid fa-compass"></i> Pathfolio<span>.</span>
                 </a>
                 <p style="font-size: 0.95rem; max-width: 320px; color: var(--lp-muted);">Empowering students and early-career developers to build meaningful software engineering careers.</p>
@@ -320,24 +320,24 @@ const LandingView = {
               <div class="footer-col">
                 <h5>Platform</h5>
                 <ul class="footer-links">
-                  <li><a href="#features" onclick="app.scrollToSection('features'); return false;">Features</a></li>
-                  <li><a href="#how-it-works" onclick="app.scrollToSection('how-it-works'); return false;">How It Works</a></li>
-                  <li><a href="#faq" onclick="app.scrollToSection('faq'); return false;">FAQ</a></li>
+                  <li><a href="/#features" onclick="event.preventDefault(); app.scrollToSection('features');">Features</a></li>
+                  <li><a href="/#how-it-works" onclick="event.preventDefault(); app.scrollToSection('how-it-works');">How It Works</a></li>
+                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">FAQ</a></li>
                 </ul>
               </div>
               <div class="footer-col">
                 <h5>Account</h5>
                 <ul class="footer-links">
-                  <li><a href="#" onclick="app.openSignIn(); return false;">Login</a></li>
-                  <li><a href="#" onclick="app.openSignUp(); return false;">Sign Up</a></li>
+                  <li><a href="/login" onclick="event.preventDefault(); app.openSignIn();">Login</a></li>
+                  <li><a href="/register" onclick="event.preventDefault(); app.openSignUp();">Sign Up</a></li>
                 </ul>
               </div>
               <div class="footer-col">
                 <h5>Legal</h5>
                 <ul class="footer-links">
-                  <li><a href="#">Privacy Policy</a></li>
-                  <li><a href="#">Terms of Service</a></li>
-                  <li><a href="#">Contact Us</a></li>
+                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">Privacy Policy</a></li>
+                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">Terms of Service</a></li>
+                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">Contact Us</a></li>
                 </ul>
               </div>
             </div>

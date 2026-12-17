@@ -21,7 +21,7 @@ const ProfileView = {
             <h2>User Profile</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem;">Your profile information automatically powers your Resumes, Portfolios, and AI recommendations.</p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="ProfileView.saveAllChanges()">
+          <button class="btn btn-primary btn-sm" id="profile-save-btn" onclick="ProfileView.saveAllChanges()">
             <i class="fa-solid fa-floppy-disk"></i> Save Profile
           </button>
         </div>
@@ -317,6 +317,12 @@ const ProfileView = {
       links
     };
 
+    const saveBtn = document.getElementById('profile-save-btn');
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
+
     try {
       const res = await API.request('/profile', {
         method: 'PUT',
@@ -326,6 +332,11 @@ const ProfileView = {
       this.profileData = res.profile;
     } catch (err) {
       // Handled by API error toast
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Profile';
+      }
     }
   }
 };

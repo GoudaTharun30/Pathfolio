@@ -6,6 +6,8 @@ const app = {
   routeParams: {},
   currentUser: null,
   _navSeq: 0,
+  clerkStatus: 'loading',
+  clerkError: null,
 
   /** Returns a Clerk appearance object that matches Pathfolio's current theme */
   getClerkAppearance() {
@@ -165,62 +167,42 @@ const app = {
       paperDecorations.init();
     }
 
-    // Initialize Clerk JS if available
-    await this.initClerk();
-
     const initialRoute = this.routeFromLocation();
 
-    // Check if user is authenticated via Clerk or legacy token
-    if (window.Clerk && window.Clerk.user) {
-      const clerkUser = window.Clerk.user;
-      const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
-      const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
-
-      this.currentUser = {
-        id: clerkUser.id,
-        name: fullName,
-        email: primaryEmail,
-        imageUrl: clerkUser.imageUrl
-      };
-
+    // Check legacy token immediately so UI renders without waiting for Clerk
+    const token = API.getToken();
+    if (token) {
       try {
-        const token = await window.Clerk.session.getToken();
-        API.setToken(token);
+        const data = await API.request('/auth/me');
+        this.currentUser = data.user;
+        this.currentRoute = (initialRoute.route === 'landing' || initialRoute.route === 'login' || initialRoute.route === 'register') ? 'dashboard' : initialRoute.route;
+        this.routeParams = initialRoute.params;
       } catch (e) {
-        console.warn('Error fetching Clerk token at init:', e);
-      }
-
-      this.currentRoute = (initialRoute.route === 'landing' || initialRoute.route === 'login' || initialRoute.route === 'register') ? 'dashboard' : initialRoute.route;
-      this.routeParams = initialRoute.params;
-    } else {
-      const token = API.getToken();
-      if (token) {
-        try {
-          const data = await API.request('/auth/me');
-          this.currentUser = data.user;
-          this.currentRoute = (initialRoute.route === 'landing' || initialRoute.route === 'login' || initialRoute.route === 'register') ? 'dashboard' : initialRoute.route;
-          this.routeParams = initialRoute.params;
-        } catch (e) {
-          API.removeToken();
-          this.currentUser = null;
-          this.currentRoute = 'landing';
-        }
-      } else {
+        API.removeToken();
+        this.currentUser = null;
         this.currentRoute = (initialRoute.route === 'dashboard') ? 'landing' : initialRoute.route;
       }
+    } else {
+      this.currentRoute = (initialRoute.route === 'dashboard') ? 'landing' : initialRoute.route;
+      this.routeParams = initialRoute.params;
     }
 
     this.updateShellUI();
     const navId = ++this._navSeq;
     await this.renderCurrentView(navId);
+
+    // Initialize Clerk JS in the background without blocking initial UI
+    this.initClerk();
   },
 
   async initClerk() {
+    this.clerkStatus = 'loading';
+    this.clerkError = null;
     try {
       // Priority 1: key already set as global variable
       let publishableKey = window.CLERK_PUBLISHABLE_KEY;
 
-      // Priority 2: read from the Clerk script tag's data attribute (most reliable)
+      // Priority 2: read from the Clerk script tag's data attribute
       if (!publishableKey) {
         const clerkScript = document.querySelector('script[data-clerk-publishable-key]');
         if (clerkScript) {
@@ -239,38 +221,73 @@ const app = {
       }
 
       if (!publishableKey) {
+        this.clerkStatus = 'disabled';
         console.info('Clerk Publishable Key not configured; proceeding in standard mode.');
+        this._refreshAuthStatusBanner();
         return;
       }
 
-      // Wait up to 6 seconds for the Clerk browser bundle script to define window.Clerk or window.ClerkJS
+      // Wait up to 6 seconds in background for the Clerk browser bundle script
       const waitForClerkGlobal = () => new Promise(resolve => {
-        if (window.Clerk || window.ClerkJS) return resolve();
+        if (window.Clerk || window.ClerkJS) return resolve(true);
         let checks = 0;
         const interval = setInterval(() => {
           checks++;
-          if (window.Clerk || window.ClerkJS || checks > 60) {
+          if (window.Clerk || window.ClerkJS) {
             clearInterval(interval);
-            resolve();
+            resolve(true);
+          } else if (checks > 60) {
+            clearInterval(interval);
+            resolve(false);
           }
         }, 100);
       });
 
-      await waitForClerkGlobal();
+      const foundGlobal = await waitForClerkGlobal();
+      if (!foundGlobal) {
+        throw new Error('Clerk script timed out before loading.');
+      }
 
       if (window.Clerk) {
         if (!window.Clerk.loaded && typeof window.Clerk.load === 'function') {
-          await window.Clerk.load({
-            publishableKey
-          });
+          await window.Clerk.load({ publishableKey });
         }
       } else if (window.ClerkJS) {
         window.Clerk = new window.ClerkJS(publishableKey);
         await window.Clerk.load();
       }
 
+      this.clerkStatus = 'ready';
+
+      if (window.Clerk && window.Clerk.user && !this.currentUser) {
+        const clerkUser = window.Clerk.user;
+        const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
+        const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
+
+        this.currentUser = {
+          id: clerkUser.id,
+          name: fullName,
+          email: primaryEmail,
+          imageUrl: clerkUser.imageUrl
+        };
+
+        try {
+          const token = await window.Clerk.session.getToken();
+          API.setToken(token);
+        } catch (e) {
+          console.warn('Error fetching Clerk token after load:', e);
+        }
+
+        if (this.currentRoute === 'landing' || this.currentRoute === 'login' || this.currentRoute === 'register') {
+          this.navigate('dashboard');
+        } else {
+          this.updateShellUI();
+        }
+      } else if (this.currentRoute === 'login' || this.currentRoute === 'register') {
+        this.renderCurrentView(++this._navSeq);
+      }
+
       if (window.Clerk && typeof window.Clerk.addListener === 'function') {
-        // Listen to auth state changes from Clerk
         window.Clerk.addListener(async ({ user, session }) => {
           if (user && session) {
             const token = await session.getToken();
@@ -288,7 +305,6 @@ const app = {
               app.updateShellUI();
             }
           } else if (app.currentUser && app.currentUser.id && String(app.currentUser.id).startsWith('user_')) {
-            // Only sign out if the user was actively authenticated via Clerk (Clerk IDs start with user_)
             API.removeToken();
             app.currentUser = null;
             app.navigate('landing');
@@ -296,7 +312,27 @@ const app = {
         });
       }
     } catch (err) {
+      this.clerkStatus = 'error';
+      this.clerkError = err?.message || 'Clerk failed to load.';
       console.warn('Clerk initialization error:', err);
+      this._refreshAuthStatusBanner();
+    }
+  },
+
+  _getAuthStatusBannerHTML() {
+    if (this.clerkStatus === 'loading') {
+      return `<div id="clerk-status-banner" style="max-width: 440px; margin: 1rem auto 0; padding: 0.65rem 1rem; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.875rem; display: flex; align-items: center; gap: 0.6rem; justify-content: center;"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Loading Clerk authentication...</span></div>`;
+    }
+    if (this.clerkStatus === 'error') {
+      return `<div id="clerk-status-banner" style="max-width: 440px; margin: 1rem auto 0; padding: 0.65rem 1rem; border-radius: 10px; background: rgba(245, 158, 11, 0.12); border: 1px solid var(--warning); color: var(--text-main); font-size: 0.875rem; text-align: center;"><i class="fa-solid fa-circle-info" style="color: var(--warning);"></i> Clerk sign-in could not be loaded. Use email and password below.</div>`;
+    }
+    return '';
+  },
+
+  _refreshAuthStatusBanner() {
+    const existing = document.getElementById('clerk-status-banner');
+    if (existing) {
+      existing.outerHTML = this._getAuthStatusBannerHTML();
     }
   },
 
@@ -509,7 +545,7 @@ const app = {
           }, 30);
           break;
         case 'login':
-          if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
+          if (window.Clerk && this.clerkStatus === 'ready' && typeof window.Clerk.mountSignIn === 'function') {
             this._swapContentWithFade(publicViewport, '<div class="container" style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;"><div id="clerk-signin-mount"></div></div>', navId);
             try {
               const mountEl = document.getElementById('clerk-signin-mount');
@@ -522,14 +558,14 @@ const app = {
               }
             } catch (e) {
               console.warn('Could not mount Clerk SignIn:', e);
-              this._swapContentWithFade(publicViewport, AuthView.renderLogin(), navId);
+              this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderLogin(), navId);
             }
           } else {
-            this._swapContentWithFade(publicViewport, AuthView.renderLogin(), navId);
+            this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderLogin(), navId);
           }
           break;
         case 'register':
-          if (window.Clerk && typeof window.Clerk.mountSignUp === 'function') {
+          if (window.Clerk && this.clerkStatus === 'ready' && typeof window.Clerk.mountSignUp === 'function') {
             this._swapContentWithFade(publicViewport, '<div class="container" style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;"><div id="clerk-signup-mount"></div></div>', navId);
             try {
               const mountEl = document.getElementById('clerk-signup-mount');
@@ -542,10 +578,10 @@ const app = {
               }
             } catch (e) {
               console.warn('Could not mount Clerk SignUp:', e);
-              this._swapContentWithFade(publicViewport, AuthView.renderRegister(), navId);
+              this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderRegister(), navId);
             }
           } else {
-            this._swapContentWithFade(publicViewport, AuthView.renderRegister(), navId);
+            this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderRegister(), navId);
           }
           break;
         case 'dashboard': {

@@ -56,14 +56,14 @@
   <!-- Public Landing Header (Visible when unauthenticated) -->
   <header id="public-header" class="public-header">
     <div class="container nav-container">
-      <a href="#home" class="logo" onclick="app.navigate('landing'); return false;">
+      <a href="/" class="logo" onclick="event.preventDefault(); app.navigate('landing');">
         <i class="fa-solid fa-compass"></i> Pathfolio<span>.</span>
       </a>
       <ul class="nav-links" id="public-nav-links">
-        <li><a href="#home" onclick="app.navigate('landing'); return false;">Home</a></li>
-        <li><a href="#features" onclick="app.scrollToSection('features'); return false;">Features</a></li>
-        <li><a href="#how-it-works" onclick="app.scrollToSection('how-it-works'); return false;">How It Works</a></li>
-        <li><a href="#faq" onclick="app.scrollToSection('faq'); return false;">FAQ</a></li>
+        <li><a href="/" onclick="event.preventDefault(); app.navigate('landing');">Home</a></li>
+        <li><a href="/#features" onclick="event.preventDefault(); app.scrollToSection('features');">Features</a></li>
+        <li><a href="/#how-it-works" onclick="event.preventDefault(); app.scrollToSection('how-it-works');">How It Works</a></li>
+        <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">FAQ</a></li>
         <li class="nav-bulb-desktop-slot">
           <!-- From Uiverse.io by pandey_saurav_ - https://uiverse.io/pandey_saurav_/friendly-insect-59 (MIT License) -->
           <div class="bulb-theme-switch-wrap">
@@ -108,31 +108,31 @@
     <!-- Sidebar Navigation -->
     <aside class="sidebar" id="app-sidebar">
       <div class="sidebar-header">
-        <a href="#" class="logo" onclick="app.navigate('dashboard')">
+        <a href="/dashboard" class="logo" onclick="event.preventDefault(); app.navigate('dashboard');">
           <i class="fa-solid fa-compass"></i> Pathfolio<span>.</span>
         </a>
       </div>
       <ul class="sidebar-menu">
         <li class="sidebar-item" id="nav-dashboard">
-          <a href="#" onclick="app.navigate('dashboard')"><i class="fa-solid fa-house"></i> Dashboard</a>
+          <a href="/dashboard" onclick="event.preventDefault(); app.navigate('dashboard');"><i class="fa-solid fa-house"></i> Dashboard</a>
         </li>
         <li class="sidebar-item" id="nav-profile">
-          <a href="#" onclick="app.navigate('profile')"><i class="fa-solid fa-user-gear"></i> My Profile</a>
+          <a href="/profile" onclick="event.preventDefault(); app.navigate('profile');"><i class="fa-solid fa-user-gear"></i> My Profile</a>
         </li>
         <li class="sidebar-item" id="nav-roadmaps">
-          <a href="#" onclick="app.navigate('roadmaps')"><i class="fa-solid fa-map-location-dot"></i> Career Roadmaps</a>
+          <a href="/roadmaps" onclick="event.preventDefault(); app.navigate('roadmaps');"><i class="fa-solid fa-map-location-dot"></i> Career Roadmaps</a>
         </li>
         <li class="sidebar-item" id="nav-learning">
-          <a href="#" onclick="app.navigate('learning')"><i class="fa-solid fa-list-check"></i> Learning Planner</a>
+          <a href="/learning" onclick="event.preventDefault(); app.navigate('learning');"><i class="fa-solid fa-list-check"></i> Learning Planner</a>
         </li>
         <li class="sidebar-item" id="nav-projects">
-          <a href="#" onclick="app.navigate('projects')"><i class="fa-solid fa-rocket"></i> Recommended Projects</a>
+          <a href="/projects" onclick="event.preventDefault(); app.navigate('projects');"><i class="fa-solid fa-rocket"></i> Recommended Projects</a>
         </li>
         <li class="sidebar-item" id="nav-resume">
-          <a href="#" onclick="app.navigate('resume')"><i class="fa-solid fa-file-invoice"></i> Resume Builder</a>
+          <a href="/resume" onclick="event.preventDefault(); app.navigate('resume');"><i class="fa-solid fa-file-invoice"></i> Resume Builder</a>
         </li>
         <li class="sidebar-item" id="nav-portfolio">
-          <a href="#" onclick="app.navigate('portfolio')"><i class="fa-solid fa-laptop-code"></i> Portfolio Builder</a>
+          <a href="/portfolio" onclick="event.preventDefault(); app.navigate('portfolio');"><i class="fa-solid fa-laptop-code"></i> Portfolio Builder</a>
         </li>
       </ul>
       <div class="sidebar-footer" style="display: flex; flex-direction: column; gap: 0.5rem;">
