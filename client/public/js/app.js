@@ -447,23 +447,21 @@ const app = {
   _swapContentWithFade(container, html, navId) {
     if (!container || navId !== this._navSeq) return false;
     const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) {
-      container.classList.remove('view-fading');
-      container.innerHTML = html;
-      return true;
-    }
-    container.classList.add('view-fading');
+    container.classList.remove('view-fade-in');
     container.innerHTML = html;
-    requestAnimationFrame(() => {
-      if (navId === this._navSeq) {
-        container.classList.remove('view-fading');
-      }
-    });
+    if (!reducedMotion) {
+      void container.offsetWidth;
+      container.classList.add('view-fade-in');
+    }
     return true;
   },
 
   async navigate(route, params = {}) {
     this.closeModal();
+    const sidebar = document.getElementById('app-sidebar');
+    if (sidebar) sidebar.classList.remove('active');
+    const mobileNav = document.getElementById('public-nav-links');
+    if (mobileNav) mobileNav.classList.remove('active');
     const navId = ++this._navSeq;
     this.currentRoute = route;
     this.routeParams = params;
@@ -545,7 +543,7 @@ const app = {
     ];
 
     if (asyncAuthenticatedRoutes.includes(this.currentRoute) && mainContent) {
-      mainContent.classList.remove('view-fading');
+      mainContent.classList.remove('view-fade-in');
       mainContent.innerHTML = this.renderLoader('Loading page...');
     }
 

@@ -37,9 +37,15 @@ if (env.CLERK_PUBLISHABLE_KEY && env.CLERK_SECRET_KEY) {
 const clerkJsPath = path.join(__dirname, '../../node_modules/@clerk/clerk-js/dist');
 app.use('/clerk-js', express.static(clerkJsPath));
 
-// Serve static frontend files
+// Serve static frontend files (always revalidate so updated JS/CSS are picked up immediately)
 const clientPublicPath = path.join(__dirname, '../../client/public');
-app.use(express.static(clientPublicPath));
+app.use(express.static(clientPublicPath, {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // API Routes
 app.use('/api/auth', authRoutes);

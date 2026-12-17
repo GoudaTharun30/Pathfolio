@@ -172,14 +172,13 @@ a:hover {
 }
 
 /* View Transition & Loading States */
-#main-content,
-#public-viewport {
-  transition: opacity 150ms ease;
+@keyframes viewFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
-#main-content.view-fading,
-#public-viewport.view-fading {
-  opacity: 0;
+.view-fade-in {
+  animation: viewFadeIn 150ms ease forwards;
 }
 
 .view-loader {
@@ -214,9 +213,8 @@ a:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  #main-content,
-  #public-viewport {
-    transition: none;
+  .view-fade-in {
+    animation: none;
   }
 
   .view-loader-spinner {
