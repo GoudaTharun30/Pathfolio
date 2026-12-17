@@ -227,6 +227,20 @@ const app = {
         return;
       }
 
+      // Dynamically inject local pinned Clerk JS bundle if not already present
+      if (!window.Clerk && !window.ClerkJS && !document.querySelector('script[data-pathfolio-clerk]')) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/clerk-js/clerk.browser.js';
+          script.async = true;
+          script.setAttribute('data-pathfolio-clerk', 'true');
+          script.setAttribute('data-clerk-publishable-key', publishableKey);
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Failed to load local /clerk-js/clerk.browser.js'));
+          document.head.appendChild(script);
+        });
+      }
+
       // Wait up to 6 seconds in background for the Clerk browser bundle script
       const waitForClerkGlobal = () => new Promise(resolve => {
         if (window.Clerk || window.ClerkJS) return resolve(true);
@@ -358,7 +372,7 @@ const app = {
       if (nameEl) nameEl.textContent = this.currentUser.name || 'User';
       if (avatarEl) {
         if (this.currentUser.imageUrl) {
-          avatarEl.innerHTML = `<img src="${this.currentUser.imageUrl}" alt="User Avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+          avatarEl.innerHTML = `<img src="${safeUrl(this.currentUser.imageUrl)}" alt="User Avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
         } else {
           avatarEl.textContent = (this.currentUser.name || 'U').charAt(0).toUpperCase();
         }
@@ -797,7 +811,7 @@ const app = {
         body: JSON.stringify({ prompt: msg })
       });
 
-      aiBubble.innerHTML = res.reply.replace(/\n/g, '<br>');
+      aiBubble.innerHTML = escapeHtml(res.reply).replace(/\n/g, '<br>');
     } catch (err) {
       aiBubble.textContent = 'Sorry, I encountered an error answering that request.';
     }

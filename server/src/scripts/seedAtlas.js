@@ -53,6 +53,23 @@ async function seedDatabase() {
     console.log('✅ Connected successfully.');
     console.log('----------------------------------------------------');
 
+    const isDryRun = process.argv.includes('--dry-run');
+    if (isDryRun) {
+      const existingRoadmaps = await CareerRoadmap.find({}, { slug: 1, version: 1 }).lean();
+      const roadmapMap = new Map(existingRoadmaps.map(d => [d.slug, d.version || 0]));
+      const toInsertR = seedData.roadmaps.filter(r => !roadmapMap.has(r.slug)).length;
+      const toUpdateR = seedData.roadmaps.filter(r => roadmapMap.has(r.slug) && roadmapMap.get(r.slug) !== (r.version || 1)).length;
+      const existingProjects = await ProjectRecommendation.find({}, { slug: 1 }).lean();
+      const projSet = new Set(existingProjects.map(p => p.slug));
+      const toInsertP = seedData.projects.filter(p => !projSet.has(p.slug)).length;
+      const toUpdateP = seedData.projects.filter(p => projSet.has(p.slug)).length;
+      console.log(`🔍 DRY RUN (no writes performed, user collections untouched):`);
+      console.log(`   - Roadmaps: ${toInsertR} to insert, ${toUpdateR} to update, ${seedData.roadmaps.length - toInsertR - toUpdateR} unchanged`);
+      console.log(`   - Projects: ${toInsertP} to insert, ${toUpdateP} existing slugs to upsert`);
+      await mongoose.connection.close(false);
+      process.exit(0);
+    }
+
     // 1. Idempotent Upsert Career Roadmaps
     console.log(`🌱 Upserting ${seedData.roadmaps.length} Career Roadmaps...`);
     const roadmapStats = await upsertRoadmapsMongo(seedData.roadmaps);

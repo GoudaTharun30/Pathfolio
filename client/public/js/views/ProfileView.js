@@ -41,23 +41,23 @@ const ProfileView = {
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">
             <div class="form-group">
               <label class="form-label">Full Name</label>
-              <input type="text" id="prof-fullname" class="form-control" value="${basic.fullName || ''}" placeholder="Tharun Kumar">
+              <input type="text" id="prof-fullname" class="form-control" value="${escapeHtml(basic.fullName || '')}" placeholder="Tharun Kumar">
             </div>
             <div class="form-group">
               <label class="form-label">Email Address</label>
-              <input type="email" id="prof-email" class="form-control" value="${basic.email || ''}" placeholder="tharun@example.com">
+              <input type="email" id="prof-email" class="form-control" value="${escapeHtml(basic.email || '')}" placeholder="tharun@example.com">
             </div>
             <div class="form-group">
               <label class="form-label">Phone Number</label>
-              <input type="text" id="prof-phone" class="form-control" value="${basic.phone || ''}" placeholder="+1 (555) 000-0000">
+              <input type="text" id="prof-phone" class="form-control" value="${escapeHtml(basic.phone || '')}" placeholder="+1 (555) 000-0000">
             </div>
             <div class="form-group">
               <label class="form-label">Location</label>
-              <input type="text" id="prof-location" class="form-control" value="${basic.location || ''}" placeholder="San Francisco, CA">
+              <input type="text" id="prof-location" class="form-control" value="${escapeHtml(basic.location || '')}" placeholder="San Francisco, CA">
             </div>
             <div class="form-group" style="grid-column: 1 / -1;">
               <label class="form-label">About Me (Bio Summary)</label>
-              <textarea id="prof-about" class="form-control" placeholder="Brief professional overview of your skills and career interests...">${basic.aboutMe || ''}</textarea>
+              <textarea id="prof-about" class="form-control" placeholder="Brief professional overview of your skills and career interests...">${escapeHtml(basic.aboutMe || '')}</textarea>
             </div>
           </div>
         </div>
@@ -74,7 +74,7 @@ const ProfileView = {
           <div id="skills-chips-container" style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
             ${skills.map((sk, i) => `
               <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
-                ${sk}
+                ${escapeHtml(sk)}
                 <i class="fa-solid fa-xmark" style="margin-left: 0.5rem; cursor: pointer;" onclick="ProfileView.removeSkill(${i})"></i>
               </span>
             `).join('')}
@@ -120,15 +120,15 @@ const ProfileView = {
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
             <div class="form-group">
               <label class="form-label"><i class="fa-brands fa-github"></i> GitHub URL</label>
-              <input type="text" id="link-github" class="form-control" value="${links.github || ''}" placeholder="https://github.com/username">
+              <input type="text" id="link-github" class="form-control" value="${escapeHtml(links.github || '')}" placeholder="https://github.com/username">
             </div>
             <div class="form-group">
               <label class="form-label"><i class="fa-brands fa-linkedin"></i> LinkedIn URL</label>
-              <input type="text" id="link-linkedin" class="form-control" value="${links.linkedin || ''}" placeholder="https://linkedin.com/in/username">
+              <input type="text" id="link-linkedin" class="form-control" value="${escapeHtml(links.linkedin || '')}" placeholder="https://linkedin.com/in/username">
             </div>
             <div class="form-group">
               <label class="form-label"><i class="fa-solid fa-globe"></i> Personal Website</label>
-              <input type="text" id="link-website" class="form-control" value="${links.website || ''}" placeholder="https://mywebsite.com">
+              <input type="text" id="link-website" class="form-control" value="${escapeHtml(links.website || '')}" placeholder="https://mywebsite.com">
             </div>
           </div>
         </div>
@@ -144,12 +144,12 @@ const ProfileView = {
           <button class="btn btn-outline btn-sm" style="color: var(--danger);" onclick="ProfileView.removeEducationItem(${index})"><i class="fa-solid fa-trash"></i></button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem;">
-          <input type="text" class="form-control edu-institution" value="${edu.institution || ''}" placeholder="Institution / University">
-          <input type="text" class="form-control edu-degree" value="${edu.degree || ''}" placeholder="Degree (e.g. B.Tech / B.S.)">
-          <input type="text" class="form-control edu-branch" value="${edu.branch || ''}" placeholder="Branch / Specialization">
-          <input type="text" class="form-control edu-start" value="${edu.startYear || ''}" placeholder="Start Year (2022)">
-          <input type="text" class="form-control edu-end" value="${edu.endYear || ''}" placeholder="End Year (2026)">
-          <input type="text" class="form-control edu-cgpa" value="${edu.cgpa || ''}" placeholder="CGPA / Score">
+          <input type="text" class="form-control edu-institution" value="${escapeHtml(edu.institution || '')}" placeholder="Institution / University">
+          <input type="text" class="form-control edu-degree" value="${escapeHtml(edu.degree || '')}" placeholder="Degree (e.g. B.Tech / B.S.)">
+          <input type="text" class="form-control edu-branch" value="${escapeHtml(edu.branch || '')}" placeholder="Branch / Specialization">
+          <input type="text" class="form-control edu-start" value="${escapeHtml(edu.startYear || '')}" placeholder="Start Year (2022)">
+          <input type="text" class="form-control edu-end" value="${escapeHtml(edu.endYear || '')}" placeholder="End Year (2026)">
+          <input type="text" class="form-control edu-cgpa" value="${escapeHtml(edu.cgpa || '')}" placeholder="CGPA / Score">
         </div>
       </div>
     `;
@@ -163,12 +163,12 @@ const ProfileView = {
           <button class="btn btn-outline btn-sm" style="color: var(--danger);" onclick="ProfileView.removeExperienceItem(${index})"><i class="fa-solid fa-trash"></i></button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
-          <input type="text" class="form-control exp-company" value="${exp.company || ''}" placeholder="Company Name">
-          <input type="text" class="form-control exp-role" value="${exp.role || ''}" placeholder="Role / Title">
-          <input type="text" class="form-control exp-start" value="${exp.startDate || ''}" placeholder="Start Date">
-          <input type="text" class="form-control exp-end" value="${exp.endDate || ''}" placeholder="End Date (Present)">
+          <input type="text" class="form-control exp-company" value="${escapeHtml(exp.company || '')}" placeholder="Company Name">
+          <input type="text" class="form-control exp-role" value="${escapeHtml(exp.role || '')}" placeholder="Role / Title">
+          <input type="text" class="form-control exp-start" value="${escapeHtml(exp.startDate || '')}" placeholder="Start Date">
+          <input type="text" class="form-control exp-end" value="${escapeHtml(exp.endDate || '')}" placeholder="End Date (Present)">
         </div>
-        <textarea class="form-control exp-desc" placeholder="Role description & achievements...">${exp.description || ''}</textarea>
+        <textarea class="form-control exp-desc" placeholder="Role description & achievements...">${escapeHtml(exp.description || '')}</textarea>
       </div>
     `;
   },
@@ -181,12 +181,12 @@ const ProfileView = {
           <button class="btn btn-outline btn-sm" style="color: var(--danger);" onclick="ProfileView.removeProjectItem(${index})"><i class="fa-solid fa-trash"></i></button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
-          <input type="text" class="form-control proj-name" value="${proj.name || ''}" placeholder="Project Name">
-          <input type="text" class="form-control proj-tech" value="${(proj.technologies || []).join(', ')}" placeholder="Tech Stack (comma separated)">
-          <input type="text" class="form-control proj-github" value="${proj.githubUrl || ''}" placeholder="GitHub URL">
-          <input type="text" class="form-control proj-live" value="${proj.liveUrl || ''}" placeholder="Live Demo URL">
+          <input type="text" class="form-control proj-name" value="${escapeHtml(proj.name || '')}" placeholder="Project Name">
+          <input type="text" class="form-control proj-tech" value="${escapeHtml((proj.technologies || []).join(', '))}" placeholder="Tech Stack (comma separated)">
+          <input type="text" class="form-control proj-github" value="${escapeHtml(proj.githubUrl || '')}" placeholder="GitHub URL">
+          <input type="text" class="form-control proj-live" value="${escapeHtml(proj.liveUrl || '')}" placeholder="Live Demo URL">
         </div>
-        <textarea class="form-control proj-desc" placeholder="Project features & description...">${proj.description || ''}</textarea>
+        <textarea class="form-control proj-desc" placeholder="Project features & description...">${escapeHtml(proj.description || '')}</textarea>
       </div>
     `;
   },
@@ -220,7 +220,7 @@ const ProfileView = {
     if (!container) return;
     container.innerHTML = this.profileData.skills.map((sk, i) => `
       <span class="badge badge-primary" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
-        ${sk}
+        ${escapeHtml(sk)}
         <i class="fa-solid fa-xmark" style="margin-left: 0.5rem; cursor: pointer;" onclick="ProfileView.removeSkill(${i})"></i>
       </span>
     `).join('');

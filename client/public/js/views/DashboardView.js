@@ -9,9 +9,10 @@ const DashboardView = {
     ]);
 
     const activePath = (paths || []).find(p => p.isActive) || paths[0] || {};
-    const userName = profile.basicInfo?.fullName || app.currentUser?.name || 'Developer';
-    const activeRoadmap = activePath.roadmapTitle || 'Full Stack Developer';
-    const learningProgress = activePath.progress || 0;
+    const userName = escapeHtml(profile.basicInfo?.fullName || app.currentUser?.name || 'Developer');
+    const activeRoadmap = escapeHtml(activePath.roadmapTitle || 'Full Stack Developer');
+    const durationLabel = escapeHtml(activePath.durationLabel || '3 Months');
+    const learningProgress = Number(activePath.progress) || 0;
 
     const skillsCount = (profile.skills || []).length;
     const projectsCount = (profile.projects || []).length;
@@ -31,7 +32,7 @@ const DashboardView = {
           <h2>Welcome back, ${userName}!</h2>
           <p style="color: var(--text-muted); margin-top: 0.25rem;">
             Active Career Path: <strong class="sketch-underline"><i class="fa-solid fa-compass"></i> ${activeRoadmap}</strong>
-            ${activePath.durationLabel ? `<span class="badge badge-primary" style="margin-left: 0.5rem; border-radius: var(--paper-radius-pill);">${activePath.durationLabel}</span>` : '<span class="badge badge-primary" style="margin-left: 0.5rem; border-radius: var(--paper-radius-pill);">3 Months</span>'}
+            <span class="badge badge-primary" style="margin-left: 0.5rem; border-radius: var(--paper-radius-pill);">${durationLabel}</span>
           </p>
         </div>
         <div class="welcome-cta-group">

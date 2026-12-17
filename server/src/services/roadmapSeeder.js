@@ -41,38 +41,28 @@ async function upsertRoadmapsMongo(roadmaps) {
 }
 
 /**
- * Upsert projects into MongoDB by slug so npm run seed is idempotent.
+ * Upsert projects into MongoDB by slug so npm run seed is idempotent and updates upgraded projects.
  */
 async function upsertProjectsMongo(projects) {
   if (!Array.isArray(projects) || projects.length === 0) {
     return { total: 0, upserted: 0, modified: 0, skipped: 0 };
   }
-  const existing = await ProjectRecommendation.find({}, { slug: 1 }).lean();
-  const existingSlugs = new Set(existing.map(p => p.slug));
-
-  const ops = [];
-  for (const p of projects) {
-    if (!existingSlugs.has(p.slug)) {
-      ops.push({
-        updateOne: {
-          filter: { slug: p.slug },
-          update: { $set: p },
-          upsert: true
-        }
-      });
+  const ops = projects.map(p => ({
+    updateOne: {
+      filter: { slug: p.slug },
+      update: { $set: p },
+      upsert: true
     }
-  }
-
-  if (ops.length === 0) {
-    return { total: projects.length, upserted: 0, modified: 0, skipped: projects.length };
-  }
+  }));
 
   const res = await ProjectRecommendation.bulkWrite(ops, { ordered: false });
+  const upserted = res.upsertedCount || 0;
+  const modified = res.modifiedCount || 0;
   return {
     total: projects.length,
-    upserted: res.upsertedCount || 0,
-    modified: res.modifiedCount || 0,
-    skipped: projects.length - ops.length
+    upserted,
+    modified,
+    skipped: Math.max(0, projects.length - upserted - modified)
   };
 }
 
