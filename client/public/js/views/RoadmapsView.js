@@ -85,12 +85,8 @@ const RoadmapsView = {
   },
 
   async loadInitialData() {
-    try {
-      if (!this.meta) {
-        this.meta = await API.request('/roadmaps/meta');
-      }
-    } catch {
-      this.meta = { branches: [], branchLabels: {}, categories: [] };
+    if (!this.meta) {
+      this.meta = await API.request('/roadmaps/meta');
     }
 
     // Try loading personalized recommendations & profile branch if authenticated
@@ -120,7 +116,14 @@ const RoadmapsView = {
     }
 
     const initialBranchQuery = this.profileBranch ? `&branch=${encodeURIComponent(this.profileBranch)}` : '';
-    await this.fetchRoadmaps(`?view=summary${initialBranchQuery}`);
+    this.roadmaps = await API.request('/roadmaps' + `?view=summary${initialBranchQuery}`);
+    if (this.roadmaps.length) {
+      if (!this.selectedRoadmap || !this.roadmaps.some(r => r.slug === this.selectedRoadmap.slug)) {
+        this.selectedRoadmap = this.roadmaps[0];
+      }
+    } else {
+      this.selectedRoadmap = null;
+    }
 
     // Cache full summary list for Career Finder
     if (this.profileBranch) {

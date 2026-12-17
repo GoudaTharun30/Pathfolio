@@ -36,17 +36,20 @@ const RoadmapDetailView = {
 
     try {
       this.roadmap = await API.request(`/roadmaps/${encodeURIComponent(slug)}`);
-    } catch {
-      return `
-        <div class="card" style="text-align: center; padding: 4rem;">
-          <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
-          <h2>Roadmap Not Found</h2>
-          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">The career roadmap you are looking for does not exist or has been moved.</p>
-          <button class="btn btn-primary" onclick="app.navigate('roadmaps')">
-            <i class="fa-solid fa-arrow-left"></i> Back to Roadmaps
-          </button>
-        </div>
-      `;
+    } catch (err) {
+      if (err && err.status === 404) {
+        return `
+          <div class="card" style="text-align: center; padding: 4rem;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 3rem; color: var(--warning); margin-bottom: 1rem;"></i>
+            <h2>Roadmap Not Found</h2>
+            <p style="color: var(--text-muted); margin-bottom: 1.5rem;">The career roadmap you are looking for does not exist or has been moved.</p>
+            <button class="btn btn-primary" onclick="app.navigate('roadmaps')">
+              <i class="fa-solid fa-arrow-left"></i> Back to Roadmaps
+            </button>
+          </div>
+        `;
+      }
+      throw err;
     }
 
     // Fetch user's learning paths strictly matching this roadmap slug

@@ -9,16 +9,11 @@ const PortfolioBuilderView = {
   previewMode: 'desktop',
 
   async render() {
-    try {
-      const data = await API.request('/portfolios');
-      this.portfolioData = data.portfolioConfig;
-      this.profileData = data.profileData;
-      this.activeTemplate = this.portfolioData.templateId || 'developer';
-      this.customConfig = this.portfolioData.customConfig || {};
-    } catch (e) {
-      this.portfolioData = {};
-      this.profileData = {};
-    }
+    const data = await API.request('/portfolios');
+    this.portfolioData = data.portfolioConfig || {};
+    this.profileData = data.profileData || {};
+    this.activeTemplate = this.portfolioData.templateId || 'developer';
+    this.customConfig = this.portfolioData.customConfig || {};
 
     return `
       <div style="margin-bottom: 2rem;">

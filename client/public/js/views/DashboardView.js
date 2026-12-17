@@ -3,14 +3,10 @@
  */
 const DashboardView = {
   async render() {
-    let profile, paths;
-    try {
-      profile = await API.request('/profile');
-      paths = await API.request('/learning-plan/paths');
-    } catch (e) {
-      profile = {};
-      paths = [];
-    }
+    const [profile, paths] = await Promise.all([
+      API.request('/profile'),
+      API.request('/learning-plan/paths')
+    ]);
 
     const activePath = (paths || []).find(p => p.isActive) || paths[0] || {};
     const userName = profile.basicInfo?.fullName || app.currentUser?.name || 'Developer';

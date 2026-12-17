@@ -7,15 +7,10 @@ const LearningPlannerView = {
   activePath: null,
 
   async render() {
-    try {
-      this.userPaths = await API.request('/learning-plan/paths');
-      if (this.userPaths.length) {
-        this.activePath = this.userPaths.find(p => p.isActive) || this.userPaths[0];
-      } else {
-        this.activePath = null;
-      }
-    } catch {
-      this.userPaths = [];
+    this.userPaths = await API.request('/learning-plan/paths');
+    if (this.userPaths.length) {
+      this.activePath = this.userPaths.find(p => p.isActive) || this.userPaths[0];
+    } else {
       this.activePath = null;
     }
 

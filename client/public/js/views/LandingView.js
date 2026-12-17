@@ -522,11 +522,27 @@ const LandingView = {
       });
       this._lenis.on('scroll', ScrollTrigger.update);
       const raf = (time) => {
-        if (!this._lenis) return;
+        if (!this._lenis || document.hidden) {
+          this._rafId = 0;
+          return;
+        }
         this._lenis.raf(time);
         this._rafId = requestAnimationFrame(raf);
       };
-      this._rafId = requestAnimationFrame(raf);
+      this._onVisibilityChange = () => {
+        if (document.hidden) {
+          if (this._rafId) {
+            cancelAnimationFrame(this._rafId);
+            this._rafId = 0;
+          }
+        } else if (this._lenis && !this._rafId) {
+          this._rafId = requestAnimationFrame(raf);
+        }
+      };
+      document.addEventListener('visibilitychange', this._onVisibilityChange);
+      if (!document.hidden) {
+        this._rafId = requestAnimationFrame(raf);
+      }
     }
 
     // Continuous path draw
@@ -617,6 +633,10 @@ const LandingView = {
   },
 
   destroy() {
+    if (this._onVisibilityChange) {
+      document.removeEventListener('visibilitychange', this._onVisibilityChange);
+      this._onVisibilityChange = null;
+    }
     if (this._rafId) {
       cancelAnimationFrame(this._rafId);
       this._rafId = 0;

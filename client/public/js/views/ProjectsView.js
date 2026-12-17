@@ -10,25 +10,18 @@ const ProjectsView = {
 
   async render() {
     // 1. Fetch existing roadmaps from single source of truth if not already loaded
-    try {
-      if (!this.roadmaps || !this.roadmaps.length) {
-        this.roadmaps = await API.request('/roadmaps');
-      }
-      if (!this.selectedRoadmap && this.roadmaps.length) {
-        this.selectedRoadmap = this.roadmaps[0];
-      } else if (this.selectedRoadmap) {
-        this.selectedRoadmap = this.roadmaps.find(r => r.slug === this.selectedRoadmap.slug) || this.selectedRoadmap;
-      }
-    } catch (e) {
-      this.roadmaps = this.roadmaps || [];
-      if (!this.selectedRoadmap && this.roadmaps.length) {
-        this.selectedRoadmap = this.roadmaps[0];
-      }
+    if (!this.roadmaps || !this.roadmaps.length) {
+      this.roadmaps = await API.request('/roadmaps');
+    }
+    if (!this.selectedRoadmap && this.roadmaps.length) {
+      this.selectedRoadmap = this.roadmaps[0];
+    } else if (this.selectedRoadmap) {
+      this.selectedRoadmap = this.roadmaps.find(r => r.slug === this.selectedRoadmap.slug) || this.selectedRoadmap;
     }
 
     // 2. Fetch projects for selected roadmap
     if (this.selectedRoadmap && (!this.projects.length || this.projects[0]?.roadmapSlug !== this.selectedRoadmap.slug)) {
-      await this.fetchProjectsForRoadmap(this.selectedRoadmap.slug);
+      this.projects = await API.request(`/projects/roadmap/${encodeURIComponent(this.selectedRoadmap.slug)}`);
     }
 
     return `

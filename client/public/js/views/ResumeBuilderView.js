@@ -77,8 +77,7 @@ const ResumeBuilderView = {
       this.isDirty = false;
       this.pendingAiSuggestion = null;
     } catch (e) {
-      this.profileData = this.profileData || {};
-      this.resumeData = this.resumeData || ResumeDataMapper.mapFromProfile({});
+      throw e;
     }
 
     return this.buildViewHTML();

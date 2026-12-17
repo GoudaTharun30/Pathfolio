@@ -5,11 +5,7 @@ const ProfileView = {
   profileData: null,
 
   async render() {
-    try {
-      this.profileData = await API.request('/profile');
-    } catch (e) {
-      this.profileData = { basicInfo: {}, skills: [], education: [], experience: [], projects: [], links: {}, careerPreferences: {} };
-    }
+    this.profileData = await API.request('/profile');
 
     const basic = this.profileData.basicInfo || {};
     const skills = this.profileData.skills || [];
