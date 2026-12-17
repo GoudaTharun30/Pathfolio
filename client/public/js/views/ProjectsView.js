@@ -21,7 +21,7 @@ const ProjectsView = {
 
     // 2. Fetch projects for selected roadmap
     if (this.selectedRoadmap && (!this.projects.length || this.projects[0]?.roadmapSlug !== this.selectedRoadmap.slug)) {
-      this.projects = await API.request(`/projects/roadmap/${encodeURIComponent(this.selectedRoadmap.slug)}`);
+      this.projects = await API.request(`/projects?roadmapSlug=${encodeURIComponent(this.selectedRoadmap.slug)}`);
     }
 
     return `

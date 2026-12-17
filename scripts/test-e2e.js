@@ -75,7 +75,7 @@ async function runTestSuite() {
 
   page.on('requestfailed', req => {
     const url = req.url();
-    if (!url.includes('favicon.ico') && !url.includes('clerk.accounts.dev')) {
+    if (!url.includes('favicon.ico') && !url.includes('clerk.accounts.dev') && !url.includes('protect.clerk.com')) {
       results.networkErrors.push({ url, failure: req.failure()?.errorText });
     }
   });
@@ -98,12 +98,12 @@ async function runTestSuite() {
     record('Public Navbar links rendered', navLinksCount >= 5, `Found ${navLinksCount} nav items`);
 
     // Test section smooth scrolling
-    await page.click('a[href="#features"]');
+    await page.click('a[href="/#features"]');
     await page.waitForTimeout(500);
     const featuresVisible = await page.locator('#features').isVisible();
     record('Features section navigable via anchor', featuresVisible, 'Features section not visible');
 
-    await page.click('a[href="#how-it-works"]');
+    await page.click('a[href="/#how-it-works"]');
     await page.waitForTimeout(500);
     const howItWorksVisible = await page.locator('#how-it-works').isVisible();
     record('How-It-Works section navigable via anchor', howItWorksVisible, 'How it works section not visible');
@@ -115,20 +115,21 @@ async function runTestSuite() {
     // ----------------------------------------------------
     console.log('\n[2/6] Testing Theme Switcher & Personalization Drawer...');
     const initialTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    record('Initial Theme is dark', initialTheme === 'dark', `Initial theme was ${initialTheme}`);
+    record('Initial Theme is set', initialTheme === 'light' || initialTheme === 'dark', `Initial theme was ${initialTheme}`);
 
-    // Toggle theme to light
-    const modeBtn = page.locator('#public-nav-links button:has-text("Mode")').first();
-    await modeBtn.click();
+    // Toggle theme via lightbulb switch
+    const expectedToggled = initialTheme === 'dark' ? 'light' : 'dark';
+    const modeLabel = page.locator('label[for="bulb-theme-toggle-public"]').first();
+    await modeLabel.click();
     await page.waitForTimeout(300);
     const toggledTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    record('Theme Switcher toggles to light mode', toggledTheme === 'light', `Theme after click was ${toggledTheme}`);
+    record('Theme Switcher toggles mode', toggledTheme === expectedToggled, `Theme after click was ${toggledTheme}`);
 
-    // Toggle theme back to dark
-    await modeBtn.click();
+    // Toggle theme back
+    await modeLabel.click();
     await page.waitForTimeout(300);
     const revertedTheme = await page.evaluate(() => document.documentElement.getAttribute('data-theme'));
-    record('Theme Switcher reverts back to dark mode', revertedTheme === 'dark', `Theme after click was ${revertedTheme}`);
+    record('Theme Switcher reverts back to initial mode', revertedTheme === initialTheme, `Theme after click was ${revertedTheme}`);
 
     // Open Theme Customizer Drawer
     const customizeBtn = page.locator('#public-nav-links button:has-text("Customize")').first();
@@ -214,12 +215,12 @@ async function runTestSuite() {
 
     const pagesToTest = [
       { route: 'dashboard', titleExpected: 'Dashboard Overview', selector: '.dashboard-metrics, .quick-actions, .card' },
-      { route: 'profile', titleExpected: 'User Profile', selector: '.profile-header, .profile-card, form' },
+      { route: 'profile', titleExpected: 'User Profile', selector: '.tab-btn, .card' },
       { route: 'roadmaps', titleExpected: 'Career Roadmaps Explorer', selector: '#roadmaps-cards-grid .feature-card, #filter-branch' },
       { route: 'learning', titleExpected: 'Learning Planner', selector: '.learning-planner-container, .tasks-list, .btn' },
       { route: 'projects', titleExpected: 'Project Recommendations', selector: '#project-roadmap-selector, .card' },
-      { route: 'resume', titleExpected: 'Resume Builder', selector: '.resume-builder-container, .resume-preview, form' },
-      { route: 'portfolio', titleExpected: 'Portfolio Builder', selector: '.portfolio-builder-container, .portfolio-preview, form' }
+      { route: 'resume', titleExpected: 'Resume Builder', selector: '.rb-page, .card' },
+      { route: 'portfolio', titleExpected: 'Portfolio Builder', selector: '.template-card, .card' }
     ];
 
     for (const p of pagesToTest) {

@@ -463,6 +463,7 @@ const app = {
   },
 
   async navigate(route, params = {}) {
+    this.closeModal();
     const navId = ++this._navSeq;
     this.currentRoute = route;
     this.routeParams = params;
