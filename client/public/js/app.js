@@ -5,6 +5,9 @@ const app = {
   currentRoute: 'landing',
   routeParams: {},
   currentUser: null,
+  _navSeq: 0,
+  clerkStatus: 'loading',
+  clerkError: null,
 
   /** Returns a Clerk appearance object that matches Pathfolio's current theme */
   getClerkAppearance() {
@@ -164,61 +167,42 @@ const app = {
       paperDecorations.init();
     }
 
-    // Initialize Clerk JS if available
-    await this.initClerk();
-
     const initialRoute = this.routeFromLocation();
 
-    // Check if user is authenticated via Clerk or legacy token
-    if (window.Clerk && window.Clerk.user) {
-      const clerkUser = window.Clerk.user;
-      const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
-      const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
-
-      this.currentUser = {
-        id: clerkUser.id,
-        name: fullName,
-        email: primaryEmail,
-        imageUrl: clerkUser.imageUrl
-      };
-
+    // Check legacy token immediately so UI renders without waiting for Clerk
+    const token = API.getToken();
+    if (token) {
       try {
-        const token = await window.Clerk.session.getToken();
-        API.setToken(token);
+        const data = await API.request('/auth/me');
+        this.currentUser = data.user;
+        this.currentRoute = (initialRoute.route === 'landing' || initialRoute.route === 'login' || initialRoute.route === 'register') ? 'dashboard' : initialRoute.route;
+        this.routeParams = initialRoute.params;
       } catch (e) {
-        console.warn('Error fetching Clerk token at init:', e);
-      }
-
-      this.currentRoute = (initialRoute.route === 'landing' || initialRoute.route === 'login' || initialRoute.route === 'register') ? 'dashboard' : initialRoute.route;
-      this.routeParams = initialRoute.params;
-    } else {
-      const token = API.getToken();
-      if (token) {
-        try {
-          const data = await API.request('/auth/me');
-          this.currentUser = data.user;
-          this.currentRoute = (initialRoute.route === 'landing' || initialRoute.route === 'login' || initialRoute.route === 'register') ? 'dashboard' : initialRoute.route;
-          this.routeParams = initialRoute.params;
-        } catch (e) {
-          API.removeToken();
-          this.currentUser = null;
-          this.currentRoute = 'landing';
-        }
-      } else {
+        API.removeToken();
+        this.currentUser = null;
         this.currentRoute = (initialRoute.route === 'dashboard') ? 'landing' : initialRoute.route;
       }
+    } else {
+      this.currentRoute = (initialRoute.route === 'dashboard') ? 'landing' : initialRoute.route;
+      this.routeParams = initialRoute.params;
     }
 
     this.updateShellUI();
-    await this.renderCurrentView();
+    const navId = ++this._navSeq;
+    await this.renderCurrentView(navId);
+
+    // Initialize Clerk JS in the background without blocking initial UI
+    this.initClerk();
   },
 
   async initClerk() {
+    this.clerkStatus = 'loading';
+    this.clerkError = null;
     try {
       // Priority 1: key already set as global variable
       let publishableKey = window.CLERK_PUBLISHABLE_KEY;
 
-      // Priority 2: read from the Clerk script tag's data attribute (most reliable)
+      // Priority 2: read from the Clerk script tag's data attribute
       if (!publishableKey) {
         const clerkScript = document.querySelector('script[data-clerk-publishable-key]');
         if (clerkScript) {
@@ -237,38 +221,87 @@ const app = {
       }
 
       if (!publishableKey) {
+        this.clerkStatus = 'disabled';
         console.info('Clerk Publishable Key not configured; proceeding in standard mode.');
+        this._refreshAuthStatusBanner();
         return;
       }
 
-      // Wait up to 6 seconds for the Clerk browser bundle script to define window.Clerk or window.ClerkJS
+      // Dynamically inject local pinned Clerk JS bundle if not already present
+      if (!window.Clerk && !window.ClerkJS && !document.querySelector('script[data-pathfolio-clerk]')) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = '/clerk-js/clerk.browser.js';
+          script.async = true;
+          script.setAttribute('data-pathfolio-clerk', 'true');
+          script.setAttribute('data-clerk-publishable-key', publishableKey);
+          script.onload = resolve;
+          script.onerror = () => reject(new Error('Failed to load local /clerk-js/clerk.browser.js'));
+          document.head.appendChild(script);
+        });
+      }
+
+      // Wait up to 6 seconds in background for the Clerk browser bundle script
       const waitForClerkGlobal = () => new Promise(resolve => {
-        if (window.Clerk || window.ClerkJS) return resolve();
+        if (window.Clerk || window.ClerkJS) return resolve(true);
         let checks = 0;
         const interval = setInterval(() => {
           checks++;
-          if (window.Clerk || window.ClerkJS || checks > 60) {
+          if (window.Clerk || window.ClerkJS) {
             clearInterval(interval);
-            resolve();
+            resolve(true);
+          } else if (checks > 60) {
+            clearInterval(interval);
+            resolve(false);
           }
         }, 100);
       });
 
-      await waitForClerkGlobal();
+      const foundGlobal = await waitForClerkGlobal();
+      if (!foundGlobal) {
+        throw new Error('Clerk script timed out before loading.');
+      }
 
       if (window.Clerk) {
         if (!window.Clerk.loaded && typeof window.Clerk.load === 'function') {
-          await window.Clerk.load({
-            publishableKey
-          });
+          await window.Clerk.load({ publishableKey });
         }
       } else if (window.ClerkJS) {
         window.Clerk = new window.ClerkJS(publishableKey);
         await window.Clerk.load();
       }
 
+      this.clerkStatus = 'ready';
+
+      if (window.Clerk && window.Clerk.user && !this.currentUser) {
+        const clerkUser = window.Clerk.user;
+        const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
+        const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
+
+        this.currentUser = {
+          id: clerkUser.id,
+          name: fullName,
+          email: primaryEmail,
+          imageUrl: clerkUser.imageUrl
+        };
+
+        try {
+          const token = await window.Clerk.session.getToken();
+          API.setToken(token);
+        } catch (e) {
+          console.warn('Error fetching Clerk token after load:', e);
+        }
+
+        if (this.currentRoute === 'landing' || this.currentRoute === 'login' || this.currentRoute === 'register') {
+          this.navigate('dashboard');
+        } else {
+          this.updateShellUI();
+        }
+      } else if (this.currentRoute === 'login' || this.currentRoute === 'register') {
+        this.renderCurrentView(++this._navSeq);
+      }
+
       if (window.Clerk && typeof window.Clerk.addListener === 'function') {
-        // Listen to auth state changes from Clerk
         window.Clerk.addListener(async ({ user, session }) => {
           if (user && session) {
             const token = await session.getToken();
@@ -286,7 +319,6 @@ const app = {
               app.updateShellUI();
             }
           } else if (app.currentUser && app.currentUser.id && String(app.currentUser.id).startsWith('user_')) {
-            // Only sign out if the user was actively authenticated via Clerk (Clerk IDs start with user_)
             API.removeToken();
             app.currentUser = null;
             app.navigate('landing');
@@ -294,7 +326,27 @@ const app = {
         });
       }
     } catch (err) {
+      this.clerkStatus = 'error';
+      this.clerkError = err?.message || 'Clerk failed to load.';
       console.warn('Clerk initialization error:', err);
+      this._refreshAuthStatusBanner();
+    }
+  },
+
+  _getAuthStatusBannerHTML() {
+    if (this.clerkStatus === 'loading') {
+      return `<div id="clerk-status-banner" style="max-width: 440px; margin: 1rem auto 0; padding: 0.65rem 1rem; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted); font-size: 0.875rem; display: flex; align-items: center; gap: 0.6rem; justify-content: center;"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i><span>Loading Clerk authentication...</span></div>`;
+    }
+    if (this.clerkStatus === 'error') {
+      return `<div id="clerk-status-banner" style="max-width: 440px; margin: 1rem auto 0; padding: 0.65rem 1rem; border-radius: 10px; background: rgba(245, 158, 11, 0.12); border: 1px solid var(--warning); color: var(--text-main); font-size: 0.875rem; text-align: center;"><i class="fa-solid fa-circle-info" style="color: var(--warning);"></i> Clerk sign-in could not be loaded. Use email and password below.</div>`;
+    }
+    return '';
+  },
+
+  _refreshAuthStatusBanner() {
+    const existing = document.getElementById('clerk-status-banner');
+    if (existing) {
+      existing.outerHTML = this._getAuthStatusBannerHTML();
     }
   },
 
@@ -320,7 +372,7 @@ const app = {
       if (nameEl) nameEl.textContent = this.currentUser.name || 'User';
       if (avatarEl) {
         if (this.currentUser.imageUrl) {
-          avatarEl.innerHTML = `<img src="${this.currentUser.imageUrl}" alt="User Avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
+          avatarEl.innerHTML = `<img src="${safeUrl(this.currentUser.imageUrl)}" alt="User Avatar" style="width: 100%; height: 100%; border-radius: 50%; object-fit: cover;">`;
         } else {
           avatarEl.textContent = (this.currentUser.name || 'U').charAt(0).toUpperCase();
         }
@@ -360,17 +412,69 @@ const app = {
     }
   },
 
+  renderLoader(message = 'Loading...') {
+    return `
+      <div class="view-loader" role="status" aria-live="polite">
+        <div class="view-loader-spinner" aria-hidden="true"></div>
+        <span>${message}</span>
+      </div>
+    `;
+  },
+
+  renderErrorState(err) {
+    const safeMsg = (err && err.message ? String(err.message) : 'Failed to load this page.')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+    return `
+      <div class="card view-error-card">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size: 2.5rem; color: var(--warning); margin-bottom: 0.75rem;"></i>
+        <h3 style="margin-bottom: 0.5rem;">Something went wrong</h3>
+        <p style="color: var(--text-muted); margin-bottom: 1.25rem;">${safeMsg}</p>
+        <button type="button" class="btn btn-primary" onclick="app.retryCurrentView()">
+          <i class="fa-solid fa-rotate-right"></i> Retry
+        </button>
+      </div>
+    `;
+  },
+
+  retryCurrentView() {
+    const navId = ++this._navSeq;
+    this.renderCurrentView(navId);
+  },
+
+  _swapContentWithFade(container, html, navId) {
+    if (!container || navId !== this._navSeq) return false;
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    container.classList.remove('view-fade-in');
+    container.innerHTML = html;
+    if (!reducedMotion) {
+      void container.offsetWidth;
+      container.classList.add('view-fade-in');
+    }
+    return true;
+  },
+
   async navigate(route, params = {}) {
+    this.closeModal();
+    const sidebar = document.getElementById('app-sidebar');
+    if (sidebar) sidebar.classList.remove('active');
+    const mobileNav = document.getElementById('public-nav-links');
+    if (mobileNav) mobileNav.classList.remove('active');
+    const navId = ++this._navSeq;
     this.currentRoute = route;
     this.routeParams = params;
     const url = this.urlForRoute(route, params);
     if (window.location.pathname !== url) window.history.pushState({ route, params }, '', url);
     this.updateShellUI();
-    await this.renderCurrentView();
+    await this.renderCurrentView(navId);
+    if (navId !== this._navSeq) return;
     if (window.paperDecorations && typeof paperDecorations.applyPageDecorations === 'function') {
       paperDecorations.applyPageDecorations();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
   },
 
   routeFromLocation() {
@@ -402,99 +506,165 @@ const app = {
   },
 
   async restoreHistoryRoute() {
+    const navId = ++this._navSeq;
     const target = this.routeFromLocation();
     const nextRoute = this.currentUser && (target.route === 'landing' || target.route === 'login' || target.route === 'register') ? 'dashboard' : target.route;
 
     this.currentRoute = nextRoute;
     this.routeParams = target.params;
     this.updateShellUI();
-    await this.renderCurrentView();
+    await this.renderCurrentView(navId);
+    if (navId !== this._navSeq) return;
     if (window.paperDecorations && typeof paperDecorations.applyPageDecorations === 'function') {
       paperDecorations.applyPageDecorations();
     }
   },
 
-  async renderCurrentView() {
+  async renderCurrentView(navId = ++this._navSeq) {
     const publicViewport = document.getElementById('public-viewport');
     const mainContent = document.getElementById('main-content');
 
-    switch (this.currentRoute) {
-      case 'landing':
-        publicViewport.innerHTML = LandingView.render();
-        setTimeout(() => {
-          if (window.paper3D && typeof paper3D.initHeroCanvas === 'function') {
-            paper3D.initHeroCanvas('landing-3d-canvas');
+    if (this.currentRoute !== 'landing') {
+      if (window.LandingView && typeof LandingView.destroy === 'function') {
+        LandingView.destroy();
+      }
+      if (window.paper3D && paper3D.activeInstances) {
+        Object.keys(paper3D.activeInstances).forEach((key) => {
+          if (paper3D.activeInstances[key] && typeof paper3D.activeInstances[key].destroy === 'function') {
+            paper3D.activeInstances[key].destroy();
           }
-        }, 50);
-        break;
-      case 'login':
-        if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
-          publicViewport.innerHTML = '<div class="container" style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;"><div id="clerk-signin-mount"></div></div>';
-          try {
-            const mountEl = document.getElementById('clerk-signin-mount');
-            if (mountEl) {
-              window.Clerk.mountSignIn(mountEl, {
-                afterSignInUrl: '/dashboard',
-                afterSignUpUrl: '/dashboard',
-                appearance: this.getClerkAppearance()
-              });
-            }
-          } catch (e) {
-            console.warn('Could not mount Clerk SignIn:', e);
-            publicViewport.innerHTML = AuthView.renderLogin();
-          }
-        } else {
-          publicViewport.innerHTML = AuthView.renderLogin();
-        }
-        break;
-      case 'register':
-        if (window.Clerk && typeof window.Clerk.mountSignUp === 'function') {
-          publicViewport.innerHTML = '<div class="container" style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;"><div id="clerk-signup-mount"></div></div>';
-          try {
-            const mountEl = document.getElementById('clerk-signup-mount');
-            if (mountEl) {
-              window.Clerk.mountSignUp(mountEl, {
-                afterSignInUrl: '/dashboard',
-                afterSignUpUrl: '/dashboard',
-                appearance: this.getClerkAppearance()
-              });
-            }
-          } catch (e) {
-            console.warn('Could not mount Clerk SignUp:', e);
-            publicViewport.innerHTML = AuthView.renderRegister();
-          }
-        } else {
-          publicViewport.innerHTML = AuthView.renderRegister();
-        }
-        break;
-      case 'dashboard':
-        mainContent.innerHTML = await DashboardView.render();
-        break;
-      case 'profile':
-        mainContent.innerHTML = await ProfileView.render();
-        break;
-      case 'roadmaps':
-        mainContent.innerHTML = await RoadmapsView.render();
-        break;
-      case 'roadmap-detail':
-        mainContent.innerHTML = await RoadmapDetailView.render(this.routeParams?.slug);
-        break;
-      case 'learning':
-        mainContent.innerHTML = await LearningPlannerView.render();
-        break;
-      case 'projects':
-        mainContent.innerHTML = await ProjectsView.render();
-        break;
-      case 'resume':
-        mainContent.innerHTML = await ResumeBuilderView.render();
-        break;
-      case 'portfolio':
-        mainContent.innerHTML = await PortfolioBuilderView.render();
-        break;
-      default:
-        publicViewport.innerHTML = LandingView.render();
+          delete paper3D.activeInstances[key];
+        });
+      }
     }
 
+    const asyncAuthenticatedRoutes = [
+      'dashboard', 'profile', 'roadmaps', 'roadmap-detail', 'learning', 'projects', 'resume', 'portfolio'
+    ];
+
+    if (asyncAuthenticatedRoutes.includes(this.currentRoute) && mainContent) {
+      mainContent.classList.remove('view-fade-in');
+      mainContent.innerHTML = this.renderLoader('Loading page...');
+    }
+
+    try {
+      switch (this.currentRoute) {
+        case 'landing':
+          this._swapContentWithFade(publicViewport, LandingView.render(), navId);
+          setTimeout(() => {
+            if (navId === this._navSeq && this.currentRoute === 'landing' && typeof LandingView.initAnimations === 'function') {
+              LandingView.initAnimations();
+            }
+          }, 30);
+          break;
+        case 'login':
+          if (window.Clerk && this.clerkStatus === 'ready' && typeof window.Clerk.mountSignIn === 'function') {
+            this._swapContentWithFade(publicViewport, '<div class="container" style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;"><div id="clerk-signin-mount"></div></div>', navId);
+            try {
+              const mountEl = document.getElementById('clerk-signin-mount');
+              if (mountEl) {
+                window.Clerk.mountSignIn(mountEl, {
+                  afterSignInUrl: '/dashboard',
+                  afterSignUpUrl: '/dashboard',
+                  appearance: this.getClerkAppearance()
+                });
+              }
+            } catch (e) {
+              console.warn('Could not mount Clerk SignIn:', e);
+              this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderLogin(), navId);
+            }
+          } else {
+            this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderLogin(), navId);
+          }
+          break;
+        case 'register':
+          if (window.Clerk && this.clerkStatus === 'ready' && typeof window.Clerk.mountSignUp === 'function') {
+            this._swapContentWithFade(publicViewport, '<div class="container" style="min-height: calc(100vh - 80px); display: flex; align-items: center; justify-content: center; padding: 3rem 1rem;"><div id="clerk-signup-mount"></div></div>', navId);
+            try {
+              const mountEl = document.getElementById('clerk-signup-mount');
+              if (mountEl) {
+                window.Clerk.mountSignUp(mountEl, {
+                  afterSignInUrl: '/dashboard',
+                  afterSignUpUrl: '/dashboard',
+                  appearance: this.getClerkAppearance()
+                });
+              }
+            } catch (e) {
+              console.warn('Could not mount Clerk SignUp:', e);
+              this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderRegister(), navId);
+            }
+          } else {
+            this._swapContentWithFade(publicViewport, this._getAuthStatusBannerHTML() + AuthView.renderRegister(), navId);
+          }
+          break;
+        case 'dashboard': {
+          const html = await DashboardView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'profile': {
+          const html = await ProfileView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'roadmaps': {
+          const html = await RoadmapsView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'roadmap-detail': {
+          const html = await RoadmapDetailView.render(this.routeParams?.slug);
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'learning': {
+          const html = await LearningPlannerView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'projects': {
+          const html = await ProjectsView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'resume': {
+          const html = await ResumeBuilderView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        case 'portfolio': {
+          const html = await PortfolioBuilderView.render();
+          if (navId !== this._navSeq) return;
+          this._swapContentWithFade(mainContent, html, navId);
+          break;
+        }
+        default:
+          this._swapContentWithFade(publicViewport, LandingView.render(), navId);
+          setTimeout(() => {
+            if (navId === this._navSeq && this.currentRoute === 'landing' && typeof LandingView.initAnimations === 'function') {
+              LandingView.initAnimations();
+            }
+          }, 30);
+      }
+    } catch (err) {
+      if (navId !== this._navSeq) return;
+      console.error('View render error:', err);
+      if (asyncAuthenticatedRoutes.includes(this.currentRoute) && mainContent) {
+        this._swapContentWithFade(mainContent, this.renderErrorState(err), navId);
+      } else if (publicViewport) {
+        this._swapContentWithFade(publicViewport, this.renderErrorState(err), navId);
+      }
+      return;
+    }
+
+    if (navId !== this._navSeq) return;
     if (window.ModernSelect && typeof window.ModernSelect.upgradeAll === 'function') {
       window.ModernSelect.upgradeAll();
     }
@@ -640,7 +810,7 @@ const app = {
         body: JSON.stringify({ prompt: msg })
       });
 
-      aiBubble.innerHTML = res.reply.replace(/\n/g, '<br>');
+      aiBubble.innerHTML = escapeHtml(res.reply).replace(/\n/g, '<br>');
     } catch (err) {
       aiBubble.textContent = 'Sorry, I encountered an error answering that request.';
     }

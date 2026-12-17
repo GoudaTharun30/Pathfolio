@@ -9,16 +9,11 @@ const PortfolioBuilderView = {
   previewMode: 'desktop',
 
   async render() {
-    try {
-      const data = await API.request('/portfolios');
-      this.portfolioData = data.portfolioConfig;
-      this.profileData = data.profileData;
-      this.activeTemplate = this.portfolioData.templateId || 'developer';
-      this.customConfig = this.portfolioData.customConfig || {};
-    } catch (e) {
-      this.portfolioData = {};
-      this.profileData = {};
-    }
+    const data = await API.request('/portfolios');
+    this.portfolioData = data.portfolioConfig || {};
+    this.profileData = data.profileData || {};
+    this.activeTemplate = this.portfolioData.templateId || 'developer';
+    this.customConfig = this.portfolioData.customConfig || {};
 
     return `
       <div style="margin-bottom: 2rem;">
@@ -29,27 +24,27 @@ const PortfolioBuilderView = {
       <!-- Template Selector Grid -->
       <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">1. Select Portfolio Template</h3>
       <div class="templates-grid">
-        <div class="template-card ${this.activeTemplate === 'developer' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('developer')">
+        <div class="template-card ${this.activeTemplate === 'developer' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('developer', this)">
           <i class="fa-solid fa-code" style="font-size: 1.5rem; color: var(--primary);"></i>
           <h4 style="margin-top: 0.5rem;">Developer</h4>
           <span class="badge badge-primary">Dark Tech Theme</span>
         </div>
-        <div class="template-card ${this.activeTemplate === 'modern' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('modern')">
+        <div class="template-card ${this.activeTemplate === 'modern' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('modern', this)">
           <i class="fa-solid fa-layer-group" style="font-size: 1.5rem; color: var(--secondary);"></i>
           <h4 style="margin-top: 0.5rem;">Modern</h4>
           <span class="badge badge-success">Sleek Grid</span>
         </div>
-        <div class="template-card ${this.activeTemplate === 'minimal' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('minimal')">
+        <div class="template-card ${this.activeTemplate === 'minimal' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('minimal', this)">
           <i class="fa-solid fa-feather" style="font-size: 1.5rem; color: var(--warning);"></i>
           <h4 style="margin-top: 0.5rem;">Minimal</h4>
           <span class="badge">Clean Light</span>
         </div>
-        <div class="template-card ${this.activeTemplate === 'classic' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('classic')">
+        <div class="template-card ${this.activeTemplate === 'classic' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('classic', this)">
           <i class="fa-solid fa-cube" style="font-size: 1.5rem; color: #a855f7;"></i>
           <h4 style="margin-top: 0.5rem;">Classic</h4>
           <span class="badge">Standard</span>
         </div>
-        <div class="template-card ${this.activeTemplate === 'professional' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('professional')">
+        <div class="template-card ${this.activeTemplate === 'professional' ? 'active' : ''}" onclick="PortfolioBuilderView.selectTemplate('professional', this)">
           <i class="fa-solid fa-gem" style="font-size: 1.5rem; color: #ec4899;"></i>
           <h4 style="margin-top: 0.5rem;">Professional</h4>
           <span class="badge">Executive</span>
@@ -74,13 +69,13 @@ const PortfolioBuilderView = {
           <div style="display: flex; align-items: center; gap: 1rem;">
             <strong style="color: var(--text-main); font-size: 1.05rem;">Live Preview</strong>
             <div class="device-toggle">
-              <button class="device-btn ${this.previewMode === 'desktop' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('desktop')"><i class="fa-solid fa-desktop"></i> Desktop</button>
-              <button class="device-btn ${this.previewMode === 'tablet' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('tablet')"><i class="fa-solid fa-tablet-screen-button"></i> Tablet</button>
-              <button class="device-btn ${this.previewMode === 'mobile' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('mobile')"><i class="fa-solid fa-mobile-screen-button"></i> Mobile</button>
+              <button class="device-btn ${this.previewMode === 'desktop' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('desktop', this)"><i class="fa-solid fa-desktop"></i> Desktop</button>
+              <button class="device-btn ${this.previewMode === 'tablet' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('tablet', this)"><i class="fa-solid fa-tablet-screen-button"></i> Tablet</button>
+              <button class="device-btn ${this.previewMode === 'mobile' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('mobile', this)"><i class="fa-solid fa-mobile-screen-button"></i> Mobile</button>
             </div>
           </div>
           <div style="display: flex; gap: 0.5rem;">
-            <button class="btn btn-secondary btn-sm" onclick="PortfolioBuilderView.saveConfig()">
+            <button class="btn btn-secondary btn-sm" id="portfolio-save-btn" onclick="PortfolioBuilderView.saveConfig()">
               <i class="fa-solid fa-floppy-disk"></i> Save Design
             </button>
             <button class="btn btn-primary btn-sm" onclick="PortfolioBuilderView.exportHTML()">
@@ -96,19 +91,19 @@ const PortfolioBuilderView = {
     `;
   },
 
-  selectTemplate(tplId) {
+  selectTemplate(tplId, el) {
     this.activeTemplate = tplId;
     document.querySelectorAll('.template-card').forEach(c => c.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    if (el) el.classList.add('active');
     this.refreshPreview();
   },
 
-  setDeviceMode(mode) {
+  setDeviceMode(mode, el) {
     this.previewMode = mode;
     const viewport = document.getElementById('portfolio-preview-viewport');
     viewport.className = `preview-viewport ${mode}`;
     document.querySelectorAll('.device-btn').forEach(b => b.classList.remove('active'));
-    event.currentTarget.classList.add('active');
+    if (el) el.classList.add('active');
   },
 
   refreshPreview() {
@@ -146,6 +141,11 @@ const PortfolioBuilderView = {
   },
 
   async saveConfig() {
+    const btn = document.getElementById('portfolio-save-btn');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
     try {
       await API.request('/portfolios/save', {
         method: 'POST',
@@ -157,6 +157,11 @@ const PortfolioBuilderView = {
       API.showToast('Portfolio configuration saved!');
     } catch (e) {
       // Handled
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Design';
+      }
     }
   },
 

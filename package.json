@@ -7,6 +7,7 @@
     "start": "node server/src/server.js",
     "dev": "node server/src/server.js",
     "test": "node server/src/scripts/verifyConnection.js",
+    "test:planner": "node server/src/scripts/testPlanner.js",
     "test:e2e": "node scripts/test-e2e.js",
     "db:verify": "node server/src/scripts/verifyConnection.js",
     "seed": "node server/src/scripts/seedAtlas.js"

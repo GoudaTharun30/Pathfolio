@@ -23,19 +23,29 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Clerk middleware — must come before any route that uses getAuth()
-app.use(clerkMiddleware({
-  publishableKey: env.CLERK_PUBLISHABLE_KEY,
-  secretKey: env.CLERK_SECRET_KEY
-}));
+// Clerk middleware — apply only when both keys are configured
+if (env.CLERK_PUBLISHABLE_KEY && env.CLERK_SECRET_KEY) {
+  app.use(clerkMiddleware({
+    publishableKey: env.CLERK_PUBLISHABLE_KEY,
+    secretKey: env.CLERK_SECRET_KEY
+  }));
+} else {
+  console.warn('⚠️ Clerk keys missing (CLERK_PUBLISHABLE_KEY / CLERK_SECRET_KEY). Clerk auth middleware skipped; using JWT auth only.');
+}
 
 // Serve the Clerk JS browser bundle locally (avoids CDN dependency)
 const clerkJsPath = path.join(__dirname, '../../node_modules/@clerk/clerk-js/dist');
 app.use('/clerk-js', express.static(clerkJsPath));
 
-// Serve static frontend files
+// Serve static frontend files (always revalidate so updated JS/CSS are picked up immediately)
 const clientPublicPath = path.join(__dirname, '../../client/public');
-app.use(express.static(clientPublicPath));
+app.use(express.static(clientPublicPath, {
+  setHeaders: (res, filePath) => {
+    if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    }
+  }
+}));
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -62,6 +72,11 @@ app.get('/api/config', (req, res) => {
   res.json({
     clerkPublishableKey: env.CLERK_PUBLISHABLE_KEY || ''
   });
+});
+
+// Unknown API routes must return JSON 404 (not SPA index.html)
+app.use('/api/*', (req, res) => {
+  res.status(404).json({ error: `API route not found: ${req.method} ${req.originalUrl}` });
 });
 
 // Single Page Application Fallback

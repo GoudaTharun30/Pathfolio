@@ -107,6 +107,14 @@ const connectDB = async () => {
   } catch (error) {
     isConnected = false;
 
+    if (env.NODE_ENV === 'production') {
+      console.error('❌ FATAL: Failed to connect to MongoDB in production mode.');
+      console.error(`   Host: ${host}`);
+      console.error(`   Database: ${dbName}`);
+      console.error(`   Error: ${error.message}`);
+      process.exit(1);
+    }
+
     if (isAtlas) {
       // Atlas connection failure - clear, honest error handling without credential leakage
       console.error('❌ FAILED to connect to MongoDB Atlas Cloud:');

@@ -56,7 +56,9 @@ const API = {
             window.app.navigate('login');
           }
         }
-        throw new Error(data.error || 'API Request failed');
+        const err = new Error(data.error || 'API Request failed');
+        err.status = response.status;
+        throw err;
       }
 
       return data;

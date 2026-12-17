@@ -14,6 +14,7 @@ const { sanitizeMongoUri, getTargetDbInfo } = require('../config/database');
 const CareerRoadmap = require('../models/CareerRoadmap');
 const ProjectRecommendation = require('../models/ProjectRecommendation');
 const seedData = require('../seeds/seedData');
+const { upsertRoadmapsMongo, upsertProjectsMongo } = require('../services/roadmapSeeder');
 
 // Ensure reliable DNS resolution for MongoDB Atlas SRV records on Windows networks
 try {
@@ -52,25 +53,34 @@ async function seedDatabase() {
     console.log('✅ Connected successfully.');
     console.log('----------------------------------------------------');
 
-    // 1. Seed Career Roadmaps
-    const existingRoadmaps = await CareerRoadmap.countDocuments();
-    if (existingRoadmaps === 0) {
-      console.log(`🌱 Inserting ${seedData.roadmaps.length} Career Roadmaps...`);
-      await CareerRoadmap.insertMany(seedData.roadmaps);
-      console.log(`✅ ${seedData.roadmaps.length} Career Roadmaps seeded successfully!`);
-    } else {
-      console.log(`ℹ️ Career Roadmaps already present (${existingRoadmaps} found). Skipping.`);
+    const isDryRun = process.argv.includes('--dry-run');
+    if (isDryRun) {
+      const existingRoadmaps = await CareerRoadmap.find({}, { slug: 1, version: 1 }).lean();
+      const roadmapMap = new Map(existingRoadmaps.map(d => [d.slug, d.version || 0]));
+      const toInsertR = seedData.roadmaps.filter(r => !roadmapMap.has(r.slug)).length;
+      const toUpdateR = seedData.roadmaps.filter(r => roadmapMap.has(r.slug) && roadmapMap.get(r.slug) !== (r.version || 1)).length;
+      const existingProjects = await ProjectRecommendation.find({}, { slug: 1 }).lean();
+      const projSet = new Set(existingProjects.map(p => p.slug));
+      const toInsertP = seedData.projects.filter(p => !projSet.has(p.slug)).length;
+      const toUpdateP = seedData.projects.filter(p => projSet.has(p.slug)).length;
+      console.log(`🔍 DRY RUN (no writes performed, user collections untouched):`);
+      console.log(`   - Roadmaps: ${toInsertR} to insert, ${toUpdateR} to update, ${seedData.roadmaps.length - toInsertR - toUpdateR} unchanged`);
+      console.log(`   - Projects: ${toInsertP} to insert, ${toUpdateP} existing slugs to upsert`);
+      await mongoose.connection.close(false);
+      process.exit(0);
     }
 
-    // 2. Seed Project Recommendations
-    const existingProjects = await ProjectRecommendation.countDocuments();
-    if (existingProjects === 0) {
-      console.log(`🌱 Inserting ${seedData.projects.length} Project Recommendations...`);
-      await ProjectRecommendation.insertMany(seedData.projects);
-      console.log(`✅ ${seedData.projects.length} Project Recommendations seeded successfully!`);
-    } else {
-      console.log(`ℹ️ Project Recommendations already present (${existingProjects} found). Skipping.`);
-    }
+    // 1. Idempotent Upsert Career Roadmaps
+    console.log(`🌱 Upserting ${seedData.roadmaps.length} Career Roadmaps...`);
+    const roadmapStats = await upsertRoadmapsMongo(seedData.roadmaps);
+    const totalRoadmapsInDb = await CareerRoadmap.countDocuments();
+    console.log(`✅ Career Roadmaps synced (total in DB: ${totalRoadmapsInDb}, inserted: ${roadmapStats.upserted}, updated: ${roadmapStats.modified}, unchanged: ${roadmapStats.skipped}).`);
+
+    // 2. Idempotent Upsert Project Recommendations
+    console.log(`🌱 Upserting ${seedData.projects.length} Project Recommendations...`);
+    const projectStats = await upsertProjectsMongo(seedData.projects);
+    const totalProjectsInDb = await ProjectRecommendation.countDocuments();
+    console.log(`✅ Project Recommendations synced (total in DB: ${totalProjectsInDb}, inserted: ${projectStats.upserted}, updated: ${projectStats.modified}, unchanged: ${projectStats.skipped}).`);
 
     // 3. Sync Indexes
     console.log('⚙️ Synchronizing collection indexes...');

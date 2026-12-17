@@ -10,6 +10,11 @@ const paper3D = {
     const container = document.getElementById(containerId);
     if (!container || !window.THREE) return;
 
+    if (this.activeInstances[containerId]) {
+      this.activeInstances[containerId].destroy();
+      delete this.activeInstances[containerId];
+    }
+
     // Check prefers-reduced-motion
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       this.renderFallback(container);
@@ -132,10 +137,17 @@ const paper3D = {
 
       window.addEventListener('mousemove', onMouseMove);
 
-      let animId;
+      let animId = 0;
+      let destroyed = false;
       let clock = new THREE.Clock();
 
+      const isVisible = () => !destroyed && !document.hidden && document.body.contains(container);
+
       const animate = () => {
+        if (!isVisible()) {
+          animId = 0;
+          return;
+        }
         animId = requestAnimationFrame(animate);
         const elapsedTime = clock.getElapsedTime();
 
@@ -158,12 +170,32 @@ const paper3D = {
         renderer.render(scene, camera);
       };
 
-      animate();
+      const onVisibilityChange = () => {
+        if (document.hidden) {
+          if (animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
+        } else if (!animId && isVisible()) {
+          clock.getDelta();
+          animate();
+        }
+      };
+
+      document.addEventListener('visibilitychange', onVisibilityChange);
+      if (isVisible()) {
+        animate();
+      }
 
       this.activeInstances[containerId] = {
         destroy() {
-          cancelAnimationFrame(animId);
+          destroyed = true;
+          if (animId) {
+            cancelAnimationFrame(animId);
+            animId = 0;
+          }
           window.removeEventListener('mousemove', onMouseMove);
+          document.removeEventListener('visibilitychange', onVisibilityChange);
           renderer.dispose();
           if (container.contains(renderer.domElement)) {
             container.removeChild(renderer.domElement);
