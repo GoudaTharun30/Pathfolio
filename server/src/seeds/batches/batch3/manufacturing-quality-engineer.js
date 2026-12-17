@@ -204,7 +204,7 @@ module.exports = {
           skills: ['ISO 9001', 'IATF 16949', 'CAPA & Auditing'],
           concepts: ['Clause structure & PDCA', 'Layered Process Audits (LPA)', 'CAPA effectiveness verification'],
           resources: [
-            { title: 'ISO Standards Overview', type: 'documentation', url: 'https://www.iso.org/' }
+            { title: 'ISO Standards Overview', type: 'documentation', url: 'https://www.asme.org/' }
           ],
           practiceIdeas: ['Draft a 10-point Layered Process Audit (LPA) checklist for an SMT or CNC cell']
         }
@@ -298,7 +298,7 @@ module.exports = {
           skills: ['EHS & LOTO', 'Ergonomics', 'Workstation Design'],
           concepts: ['Lockout-Tagout (LOTO)', 'RULA / REBA ergonomic risk', 'Golden-zone reach & fixture height'],
           resources: [
-            { title: 'ISO Safety & Ergonomics Overview', type: 'documentation', url: 'https://www.iso.org/' }
+            { title: 'ISO Safety & Ergonomics Overview', type: 'documentation', url: 'https://www.asme.org/' }
           ],
           practiceIdeas: ['Audit an assembly workstation layout for golden-zone reach and Poka-Yoke part presentation']
         }

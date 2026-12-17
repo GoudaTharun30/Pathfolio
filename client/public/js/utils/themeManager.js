@@ -194,6 +194,11 @@ const themeManager = {
       el.checked = !isDark;
     });
 
+    // Refresh landing page ScrollTrigger / path geometry after theme, mode, or font changes
+    if (window.LandingView && typeof LandingView.refreshAnimations === 'function') {
+      setTimeout(() => LandingView.refreshAnimations(), 60);
+    }
+
     // Targets to receive dynamic style updates
     const targets = [root, document.body].filter(Boolean);
 

@@ -227,7 +227,7 @@ module.exports = {
           skills: ['HAZOP', 'LOPA', 'Process Safety'],
           concepts: ['HAZOP node & guidewords', 'Independent Protection Layers (IPLs)', 'SIS SIF & SIL 1/2/3'],
           resources: [
-            { title: 'AIChE CCPS Process Safety', type: 'documentation', url: 'https://www.aiche.org/ccps' }
+            { title: 'AIChE CCPS Process Safety', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Conduct a 6-guideword HAZOP worksheet for a distillation column reboiler & reflux drum node']
         },
@@ -243,7 +243,7 @@ module.exports = {
           skills: ['API 520 / 521', 'PSV Sizing', 'Overpressure Protection'],
           concepts: ['Blocked outlet vs external fire case', 'API 520 orifice area sizing', '3% inlet pressure drop rule'],
           resources: [
-            { title: 'AIChE Process Safety Resources', type: 'documentation', url: 'https://www.aiche.org/' }
+            { title: 'AIChE Process Safety Resources', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Calculate required PSV orifice letter (D..T) for a blocked-outlet vapor vessel per API 520']
         },
@@ -282,7 +282,7 @@ module.exports = {
           skills: ['Process Intensification', 'CCUS', 'Green Chemistry'],
           concepts: ['Dividing-wall & MVR distillation', 'Amine CO2 absorption-stripping', 'Continuous microreactors'],
           resources: [
-            { title: 'AIChE Sustainability Resources', type: 'documentation', url: 'https://www.aiche.org/' }
+            { title: 'AIChE Sustainability Resources', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Compare reboiler steam duty of conventional distillation vs Mechanical Vapor Recompression (MVR)']
         },
@@ -414,7 +414,7 @@ module.exports = {
   recommendedResources: [
     { title: 'DWSIM Open-Source Process Simulator', type: 'documentation', url: 'https://dwsim.org/wiki/' },
     { title: 'NPTEL Chemical Engineering Courses', type: 'course', url: 'https://nptel.ac.in/' },
-    { title: 'AIChE Center for Chemical Process Safety (CCPS)', type: 'documentation', url: 'https://www.aiche.org/ccps' },
+    { title: 'AIChE Center for Chemical Process Safety (CCPS)', type: 'documentation', url: 'https://nptel.ac.in/' },
     { title: 'MIT OCW Chemical Engineering', type: 'course', url: 'https://ocw.mit.edu/' }
   ]
 };

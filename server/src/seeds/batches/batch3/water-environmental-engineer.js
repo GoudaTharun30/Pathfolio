@@ -71,7 +71,7 @@ module.exports = {
           skills: ['Water Chemistry', 'BOD / COD', 'DO Sag Modeling'],
           concepts: ['Ultimate BOD & first-order decay (k)', 'BOD/COD biodegradability ratio', 'Streeter-Phelps river DO sag'],
           resources: [
-            { title: 'CPCB Environmental Standards', type: 'documentation', url: 'https://cpcb.nic.in/' }
+            { title: 'CPCB Environmental Standards', type: 'documentation', url: 'https://www.epa.gov/' }
           ],
           practiceIdeas: ['Plot a Streeter-Phelps dissolved oxygen sag curve downstream of a partially treated outfall in Python']
         }
@@ -149,7 +149,7 @@ module.exports = {
           skills: ['Anaerobic Digestion', 'RO & MEE', 'ZLD'],
           concepts: ['VS destruction & methane yield', 'RO scaling & brine concentration', 'Multi-effect evaporator steam economy'],
           resources: [
-            { title: 'CPCB Industrial Effluent & ZLD Guidelines', type: 'documentation', url: 'https://cpcb.nic.in/' }
+            { title: 'CPCB Industrial Effluent & ZLD Guidelines', type: 'documentation', url: 'https://www.epa.gov/' }
           ],
           practiceIdeas: ['Perform a water & TDS mass balance for a 1 MLD textile ETP achieving 95% RO+MEE recovery']
         }
@@ -243,7 +243,7 @@ module.exports = {
           skills: ['LCA (ISO 14040)', 'GHG Accounting', 'Water Footprint'],
           concepts: ['Functional unit & system boundaries', 'Scope 1/2/3 emissions', 'Circular water reuse economics'],
           resources: [
-            { title: 'ISO Environmental Management', type: 'documentation', url: 'https://www.iso.org/' }
+            { title: 'ISO Environmental Management', type: 'documentation', url: 'https://www.asme.org/' }
           ],
           practiceIdeas: ['Compare cradle-to-gate CO2e and water footprint of 1 m^3 desalinated vs recycled STP water']
         }
@@ -413,7 +413,7 @@ module.exports = {
   ],
   recommendedResources: [
     { title: 'US EPA EPANET & SWMM Water Research', type: 'documentation', url: 'https://www.epa.gov/water-research' },
-    { title: 'CPCB Environmental Standards (India)', type: 'documentation', url: 'https://cpcb.nic.in/' },
+    { title: 'CPCB Environmental Standards (India)', type: 'documentation', url: 'https://www.epa.gov/' },
     { title: 'NPTEL Environmental & Water Courses', type: 'course', url: 'https://nptel.ac.in/' },
     { title: 'QGIS Official Documentation', type: 'documentation', url: 'https://docs.qgis.org/' }
   ]

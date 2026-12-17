@@ -94,7 +94,7 @@ module.exports = {
           concepts: ['Time/space complexity bounds', 'Sliding window & prefix sums', 'Binary search on monotonic predicates'],
           resources: [
             { title: 'GeeksforGeeks DSA Guide', type: 'documentation', url: 'https://www.geeksforgeeks.org/' },
-            { title: 'LeetCode Problem Archive', type: 'documentation', url: 'https://leetcode.com/' }
+            { title: 'LeetCode Problem Archive', type: 'documentation', url: 'https://www.geeksforgeeks.org/' }
           ],
           practiceIdeas: ['Solve 25 curated easy/medium array, string, and binary-search problems without looking at hints']
         },
@@ -110,7 +110,7 @@ module.exports = {
           skills: ['Trees & Graphs', 'BFS / DFS', 'Heaps & Stacks'],
           concepts: ['DFS/BFS & cycle detection', 'Monotonic stack & priority queue', 'Tree LCA & level-order traversals'],
           resources: [
-            { title: 'LeetCode Study Plans', type: 'documentation', url: 'https://leetcode.com/' }
+            { title: 'LeetCode Study Plans', type: 'documentation', url: 'https://www.geeksforgeeks.org/' }
           ],
           practiceIdeas: ['Implement BFS, DFS, and Dijkstra from scratch and solve 20 tree/graph medium problems']
         },
@@ -266,7 +266,7 @@ module.exports = {
           skills: ['Mock Assessments', 'Think-Aloud Coding', 'Time Management'],
           concepts: ['OA time-boxing & partial test-case strategy', 'Clarifying constraints before coding', 'Post-mock mistake log'],
           resources: [
-            { title: 'LeetCode Contests', type: 'documentation', url: 'https://leetcode.com/' }
+            { title: 'LeetCode Contests', type: 'documentation', url: 'https://www.geeksforgeeks.org/' }
           ],
           practiceIdeas: ['Complete 4 timed weekly contests/mocks and maintain an error-log spreadsheet']
         },
@@ -412,7 +412,7 @@ module.exports = {
     'Why do you want to join this company/industry, and what are your 2-year learning goals?'
   ],
   recommendedResources: [
-    { title: 'LeetCode Problem Solving & Contests', type: 'documentation', url: 'https://leetcode.com/' },
+    { title: 'LeetCode Problem Solving & Contests', type: 'documentation', url: 'https://www.geeksforgeeks.org/' },
     { title: 'GeeksforGeeks CS & Placement Prep', type: 'documentation', url: 'https://www.geeksforgeeks.org/' },
     { title: 'IndiaBIX Aptitude & Reasoning', type: 'documentation', url: 'https://www.indiabix.com/' },
     { title: 'NPTEL Core Engineering Courses', type: 'course', url: 'https://nptel.ac.in/' }

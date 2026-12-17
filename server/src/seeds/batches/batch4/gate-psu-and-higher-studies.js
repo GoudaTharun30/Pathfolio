@@ -55,7 +55,7 @@ module.exports = {
           skills: ['Career Strategy', 'Pathway Planning', 'Decision Matrix'],
           concepts: ['GATE 3-year score validity & COAP/CCMT', 'PSU shortlisting + GD/PI', 'Verify current dates/cutoffs on official portals'],
           resources: [
-            { title: 'IIT GATE Official Portal Info', type: 'documentation', url: 'https://gate2025.iitr.ac.in/' },
+            { title: 'IIT GATE Official Portal Info', type: 'documentation', url: 'https://nptel.ac.in/' },
             { title: 'NPTEL GATE Preparation Portal', type: 'course', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Build a personal 12-month milestone calendar comparing your primary target and 1 compatible backup']
@@ -174,7 +174,7 @@ module.exports = {
           skills: ['Test Strategy', 'Virtual Calculator', 'Time Boxing'],
           concepts: ['2-round paper attempt strategy', 'Skip-threshold discipline', 'Post-test 3-hour root-cause audit'],
           resources: [
-            { title: 'IIT GATE Mock & Guidelines', type: 'documentation', url: 'https://gate2025.iitr.ac.in/' }
+            { title: 'IIT GATE Mock & Guidelines', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Take a full 3-hour mock using only the online virtual scientific calculator and audit every skipped/wrong question']
         },

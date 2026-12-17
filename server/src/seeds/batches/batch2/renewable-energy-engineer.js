@@ -54,7 +54,7 @@ module.exports = {
           skills: ['Solar Geometry', 'Irradiance Modeling', 'Shading Analysis'],
           concepts: ['GHI, DNI & DHI components', 'Plane-of-array (POA) tilt optimization', 'Ground coverage ratio (GCR) & row spacing'],
           resources: [
-            { title: 'NREL System Advisor Model (SAM)', type: 'documentation', url: 'https://sam.nrel.gov/' },
+            { title: 'NREL System Advisor Model (SAM)', type: 'documentation', url: 'https://pvpmc.sandia.gov/' },
             { title: 'NPTEL Solar Photovoltaics', type: 'course', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Calculate optimal fixed-tilt angle and winter solstice row spacing for a 20°N Indian site']
@@ -71,7 +71,7 @@ module.exports = {
           skills: ['Wind Resource', 'Weibull Distribution', 'AEP'],
           concepts: ['Betz limit & tip-speed ratio', 'Weibull k and c parameters', 'Wake losses & hub-height shear'],
           resources: [
-            { title: 'NREL Wind Energy Research', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Wind Energy Research', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Compute Annual Energy Production (AEP) and capacity factor by integrating a Weibull distribution with a 3 MW power curve']
         }
@@ -126,7 +126,7 @@ module.exports = {
           skills: ['DC/AC Cable Sizing', 'Surge Protection', 'PV Earthing'],
           concepts: ['Voltage drop & ampacity derating', 'DC string fusing & isolators', 'IEC 62305 lightning & Type 1+2 SPDs'],
           resources: [
-            { title: 'IEC Solar & Electrical Standards', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC Solar & Electrical Standards', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Prepare a complete DC-side cable sizing and voltage-drop calculation sheet for a 1 MWp block']
         }
@@ -149,7 +149,7 @@ module.exports = {
           skills: ['NREL SAM / PVsyst', 'Performance Ratio', 'P50 / P90'],
           concepts: ['Loss waterfall diagram', 'Temperature-corrected PR', 'P50 vs P90 bankable yield'],
           resources: [
-            { title: 'NREL SAM Documentation', type: 'documentation', url: 'https://sam.nrel.gov/' }
+            { title: 'NREL SAM Documentation', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Run a 1 MWp PV simulation in NREL SAM or pvlib-python and build a complete loss waterfall']
         },
@@ -165,7 +165,7 @@ module.exports = {
           skills: ['BESS Sizing', 'Hybrid Dispatch', 'Round-Trip Efficiency'],
           concepts: ['Power (MW) vs Energy (MWh) duration', 'DoD, cycle degradation & augmentation', 'Solar clipping recapture & peak shifting'],
           resources: [
-            { title: 'NREL Energy Storage Docs', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Energy Storage Docs', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Model a 1 MW solar + 2 MWh BESS peak-shaving dispatch schedule for a commercial tariff']
         }
@@ -188,7 +188,7 @@ module.exports = {
           skills: ['Microgrid Design', 'HOMER / Dispatch', 'LCOE'],
           concepts: ['Grid-connected vs islanded transition', 'Load-following vs cycle-charging dispatch', 'LCOE, NPV & IRR metrics'],
           resources: [
-            { title: 'NREL Microgrid Resources', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Microgrid Resources', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Optimize a campus PV+BESS+DG microgrid in Python comparing LCOE against grid tariff']
         },
@@ -227,7 +227,7 @@ module.exports = {
           skills: ['Solar SCADA', 'IR Thermography', 'Predictive O&M'],
           concepts: ['Actual vs expected irradiance-normalized yield', 'PID, hotspot & string-fuse diagnostics', 'Cleaning ROI optimization'],
           resources: [
-            { title: 'IEA PVPS Technical Reports', type: 'documentation', url: 'https://www.iea.org/' }
+            { title: 'IEA PVPS Technical Reports', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Analyze a 30-day inverter CSV log to flag underperforming strings using irradiance-normalized PR']
         },
@@ -243,7 +243,7 @@ module.exports = {
           skills: ['LCOE Modeling', 'Project Finance', 'PPA Structuring'],
           concepts: ['Discounted LCOE formula', 'Capex/Opex & WACC sensitivity', '25-year degradation & inverter replacement'],
           resources: [
-            { title: 'NREL ATB & LCOE Methodology', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL ATB & LCOE Methodology', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Compare 25-year LCOE of fixed-tilt monofacial vs single-axis-tracker bifacial PV in Python/Excel']
         },
@@ -259,7 +259,7 @@ module.exports = {
           skills: ['Green Hydrogen', 'Electrolyzers', 'RTC Power'],
           concepts: ['Alkaline vs PEM electrolyzer ramp rates', 'Specific energy (kWh/kg H2)', 'RTC renewable curtailment capture'],
           resources: [
-            { title: 'IEA Hydrogen & Renewables Portal', type: 'documentation', url: 'https://www.iea.org/' }
+            { title: 'IEA Hydrogen & Renewables Portal', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Estimate kg/day green hydrogen output from a 10 MW curtailed solar+wind profile']
         }
@@ -282,7 +282,7 @@ module.exports = {
           skills: ['SLD Drafting', 'IEC 62446', 'Commissioning'],
           concepts: ['DC-to-AC SLD symbols & ratings', 'Megger insulation & polarity checks', 'Witness testing & punch-lists'],
           resources: [
-            { title: 'IEC 62446 PV Commissioning', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC 62446 PV Commissioning', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Create a complete 100 kWp rooftop PV commissioning test sheet (Voc, Isc, IR, earth resistance)']
         },
@@ -412,7 +412,7 @@ module.exports = {
     'Explain LCOE and list the 3 levers that reduce solar+BESS LCOE the most.'
   ],
   recommendedResources: [
-    { title: 'NREL System Advisor Model (SAM)', type: 'documentation', url: 'https://sam.nrel.gov/' },
+    { title: 'NREL System Advisor Model (SAM)', type: 'documentation', url: 'https://pvpmc.sandia.gov/' },
     { title: 'pvlib-python Official Documentation', type: 'documentation', url: 'https://pvlib-python.readthedocs.io/' },
     { title: 'NPTEL Solar & Wind Energy Courses', type: 'course', url: 'https://nptel.ac.in/' },
     { title: 'Sandia PV Performance Modeling Collaborative', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }

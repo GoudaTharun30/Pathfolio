@@ -94,7 +94,7 @@ module.exports = {
           skills: ['S-Parameters', 'Impedance Matching', 'Microstrip'],
           concepts: ['2-port S-parameter matrix', 'L-section lumped matching', 'Single/double stub tuning'],
           resources: [
-            { title: 'Analog Devices RF & Microwave Docs', type: 'documentation', url: 'https://www.analog.com/' }
+            { title: 'Analog Devices RF & Microwave Docs', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Design a 2.4 GHz lumped L-network matching a 15+j25 ohm load to 50 ohm and simulate S11']
         },
@@ -126,7 +126,7 @@ module.exports = {
           skills: ['LNA & PA', 'Noise Figure', 'Linearity (IIP3)'],
           concepts: ['Friis noise figure cascade', 'P1dB & OIP3/IIP3', 'Superheterodyne vs Direct-Conversion'],
           resources: [
-            { title: 'Texas Instruments RF & Analog Guides', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'Texas Instruments RF & Analog Guides', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Build an RF receiver cascade spreadsheet computing total NF, gain, and IIP3']
         }
@@ -165,7 +165,7 @@ module.exports = {
           skills: ['MIMO', 'Beamforming', 'Phased Arrays'],
           concepts: ['Array factor & element spacing (lambda/2)', 'Spatial multiplexing vs diversity', 'Analog vs digital beamforming'],
           resources: [
-            { title: 'MathWorks 5G & Phased Array Docs', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks 5G & Phased Array Docs', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Simulate an 8-element uniform linear array (ULA) radiation pattern and steer main lobe to 30 deg']
         }
@@ -188,7 +188,7 @@ module.exports = {
           skills: ['OFDM', 'I/Q Modulation', 'EVM & BER'],
           concepts: ['I/Q constellation & Gray coding', 'FFT/IFFT OFDM & cyclic prefix', 'PAPR & PA backoff'],
           resources: [
-            { title: 'MathWorks Communications Toolbox', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Communications Toolbox', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Simulate 16-QAM OFDM transmission over an AWGN + multipath channel in Python and plot BER vs Eb/N0']
         },
@@ -431,6 +431,6 @@ module.exports = {
     { title: 'NPTEL Microwave & RF Courses', type: 'course', url: 'https://nptel.ac.in/' },
     { title: 'GNU Radio Official Documentation', type: 'documentation', url: 'https://www.gnuradio.org/' },
     { title: '3GPP 5G NR Specifications', type: 'documentation', url: 'https://www.3gpp.org/' },
-    { title: 'Analog Devices RF & Microwave Resources', type: 'documentation', url: 'https://www.analog.com/' }
+    { title: 'Analog Devices RF & Microwave Resources', type: 'documentation', url: 'https://www.ieee.org/' }
   ]
 };

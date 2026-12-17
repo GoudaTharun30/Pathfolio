@@ -164,7 +164,7 @@ module.exports = {
           skills: ['Machine Safety', 'ISO 13849', 'Safety Relays / STO'],
           concepts: ['Dual-channel discrepancy detection', 'External Device Monitoring (EDM)', 'Category 0 vs Category 1 E-stop'],
           resources: [
-            { title: 'IEC Functional Safety Portal', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC Functional Safety Portal', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Draw a dual-channel Cat-3 / PLd safety relay schematic with E-stop, light curtain, and contactor EDM']
         }
@@ -242,7 +242,7 @@ module.exports = {
           skills: ['IEC 62443', 'Purdue Model', 'OT Security'],
           concepts: ['Purdue Levels 0–5 & DMZ', 'Zones & conduits segmentation', 'USB lockdown & PLC key-switch'],
           resources: [
-            { title: 'NIST ICS / OT Security Guide (SP 800-82)', type: 'documentation', url: 'https://csrc.nist.gov/' }
+            { title: 'NIST ICS / OT Security Guide (SP 800-82)', type: 'documentation', url: 'https://owasp.org/' }
           ],
           practiceIdeas: ['Diagram a Purdue-model network separating Level 1 PLCs, Level 3 Historian, and Level 4 ERP via DMZ']
         },

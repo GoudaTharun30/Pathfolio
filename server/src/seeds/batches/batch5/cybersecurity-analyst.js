@@ -164,7 +164,7 @@ module.exports = {
           skills: ['Incident Response', 'Forensics Triage', 'IR Playbooks'],
           concepts: ['NIST 800-61 IR lifecycle', 'Evidence preservation & chain of custody', 'Host isolation vs account revocation'],
           resources: [
-            { title: 'NIST Computer Security Incident Handling', type: 'documentation', url: 'https://csrc.nist.gov/' }
+            { title: 'NIST Computer Security Incident Handling', type: 'documentation', url: 'https://owasp.org/' }
           ],
           practiceIdeas: ['Write a 1-page ransomware containment & eradication playbook for a corporate laptop']
         }

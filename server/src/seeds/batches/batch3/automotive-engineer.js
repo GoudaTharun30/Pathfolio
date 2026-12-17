@@ -71,7 +71,7 @@ module.exports = {
           skills: ['Tire Modeling', 'Pacejka Magic Formula', 'Friction Ellipse'],
           concepts: ['Slip angle & cornering stiffness', 'Tire load sensitivity', 'Combined slip friction ellipse'],
           resources: [
-            { title: 'MathWorks Tire Modeling Docs', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Tire Modeling Docs', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Plot lateral force vs slip angle across 3 vertical loads using Pacejka Magic Formula in Python']
         }
@@ -94,7 +94,7 @@ module.exports = {
           skills: ['Bicycle Model', 'Understeer Gradient', 'Yaw Stability'],
           concepts: ['Ackermann vs high-speed cornering', 'Understeer vs neutral vs oversteer', 'Yaw rate & sideslip response'],
           resources: [
-            { title: 'MathWorks Vehicle Dynamics Blockset', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Vehicle Dynamics Blockset', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Simulate a 2-DOF bicycle model step-steer response in Python comparing understeer vs oversteer']
         },
@@ -172,7 +172,7 @@ module.exports = {
           skills: ['Driveline Matching', 'Thermal Management', 'Cooling'],
           concepts: ['Final drive & gear-step optimization', 'Open vs LSD differential torque bias', 'Heat-exchanger NTU-effectiveness'],
           resources: [
-            { title: 'MathWorks Powertrain Blockset', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Powertrain Blockset', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Optimize a 5-speed or 2-speed EV transmission ratio set for 0–60 km/h and 20% gradeability']
         },
@@ -188,7 +188,7 @@ module.exports = {
           skills: ['Vehicle E/E', 'CAN / Ethernet', 'ADAS & ESC'],
           concepts: ['Domain vs zonal E/E architecture', 'ESC differential braking yaw control', 'ADAS sensor FOV & calibration'],
           resources: [
-            { title: 'TI Automotive ADAS & Body', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Automotive ADAS & Body', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Add a proportional yaw-rate feedback ESC controller to your 2-DOF bicycle model simulation']
         }
@@ -227,7 +227,7 @@ module.exports = {
           skills: ['Crashworthiness', 'Bharat NCAP', 'AIS / CMVR'],
           concepts: ['Progressive crumple-zone buckling', 'Frontal offset & side-impact barriers', 'AIS braking, lighting & emissions'],
           resources: [
-            { title: 'ARAI India Automotive Standards', type: 'documentation', url: 'https://www.araiindia.com/' }
+            { title: 'ARAI India Automotive Standards', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Compute required crush distance and mean decelerating force for a 1500 kg car at 64 km/h < 35g peak']
         },
@@ -243,7 +243,7 @@ module.exports = {
           skills: ['Vehicle Testing', 'DAQ Telemetry', 'ISO 3888'],
           concepts: ['ISO 3888 double-lane change', 'Constant-radius skidpad understeer test', 'Wheel-force transducers & rainflow'],
           resources: [
-            { title: 'ISO Automotive Testing Portal', type: 'documentation', url: 'https://www.iso.org/' }
+            { title: 'ISO Automotive Testing Portal', type: 'documentation', url: 'https://www.asme.org/' }
           ],
           practiceIdeas: ['Plot a simulated constant-radius skidpad test (steering angle vs lateral g) to extract understeer gradient']
         }
@@ -282,7 +282,7 @@ module.exports = {
           skills: ['Lap Simulation', 'gg-Diagram', 'Sensitivity Analysis'],
           concepts: ['Corner-apex speed limit', 'Forward-backward braking integration', 'Points/energy sensitivity'],
           resources: [
-            { title: 'MathWorks Motorsport Simulation', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Motorsport Simulation', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Build a point-mass gg-diagram lap-time estimator for a 3-corner track segment in Python']
         },
@@ -298,7 +298,7 @@ module.exports = {
           skills: ['SDV', 'AUTOSAR Basics', 'OTA Safety'],
           concepts: ['Classic vs Adaptive AUTOSAR', 'A/B partition OTA rollback', 'Central vehicle computer'],
           resources: [
-            { title: 'MathWorks AUTOSAR Overview', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks AUTOSAR Overview', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Map out an A/B partition OTA update state machine ensuring the vehicle never bricks mid-flash']
         }
@@ -413,8 +413,8 @@ module.exports = {
   ],
   recommendedResources: [
     { title: 'NPTEL Vehicle Dynamics & Automotive Courses', type: 'course', url: 'https://nptel.ac.in/' },
-    { title: 'MathWorks Vehicle Dynamics Blockset', type: 'documentation', url: 'https://www.mathworks.com/' },
-    { title: 'ARAI India Automotive Standards', type: 'documentation', url: 'https://www.araiindia.com/' },
+    { title: 'MathWorks Vehicle Dynamics Blockset', type: 'documentation', url: 'https://ocw.mit.edu/' },
+    { title: 'ARAI India Automotive Standards', type: 'documentation', url: 'https://nptel.ac.in/' },
     { title: 'MIT OCW Mechanical Engineering', type: 'course', url: 'https://ocw.mit.edu/' }
   ]
 };

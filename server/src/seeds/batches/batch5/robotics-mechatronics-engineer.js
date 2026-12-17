@@ -266,7 +266,7 @@ module.exports = {
           skills: ['ISO 3691-4', 'Safety LiDAR', 'E-Stop Architecture'],
           concepts: ['Warning vs protective LiDAR zones', 'Hardware STO below Nav2', 'Cobot power & force limiting'],
           resources: [
-            { title: 'ISO Robotics Standards', type: 'documentation', url: 'https://www.iso.org/' }
+            { title: 'ISO Robotics Standards', type: 'documentation', url: 'https://www.asme.org/' }
           ],
           practiceIdeas: ['Diagram how a safety-rated 2D LiDAR cuts motor STO independently of the ROS 2 Nav2 stack']
         },

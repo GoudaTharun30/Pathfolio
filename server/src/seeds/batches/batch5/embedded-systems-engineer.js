@@ -148,7 +148,7 @@ module.exports = {
           skills: ['UART / SPI / I2C', 'CRC Framing', 'Sensor Drivers'],
           concepts: ['SPI Mode 0–3 (CPOL/CPHA)', 'I2C ACK/NACK & 9-clock bus recovery', 'COBS/SLIP packet framing & CRC'],
           resources: [
-            { title: 'TI I2C & SPI Bus Guides', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI I2C & SPI Bus Guides', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Write a modular I2C IMU/BME280 driver separated into HAL-agnostic bus read/write callbacks']
         },
@@ -164,7 +164,7 @@ module.exports = {
           skills: ['CAN / CAN-FD', 'RS-485 Modbus', 'USB CDC'],
           concepts: ['CAN arbitration & bit-timing TQ', 'Hardware acceptance filter masks', 'RS-485 half-duplex turnaround'],
           resources: [
-            { title: 'TI CAN & RS-485 App Notes', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI CAN & RS-485 App Notes', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Configure CAN hardware acceptance filters to accept only a 4-ID range out of 100 bus messages']
         },

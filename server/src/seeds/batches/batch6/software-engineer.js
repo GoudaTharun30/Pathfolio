@@ -88,7 +88,7 @@ module.exports = {
           prerequisites: ['se-arrays-strings'],
           skills: ['Linked Lists', 'Fast/Slow Pointers', 'In-Place Reversal'],
           concepts: ['Dummy sentinel nodes', 'Floyd tortoise-and-hare cycle detection', 'K-group reversal'],
-          resources: [{ title: 'LeetCode Linked List Tag', type: 'documentation', url: 'https://leetcode.com/' }],
+          resources: [{ title: 'LeetCode Linked List Tag', type: 'documentation', url: 'https://www.geeksforgeeks.org/' }],
           practiceIdeas: ['Implement cycle detection, middle-node split, and merge-sort on a singly linked list']
         },
         {
@@ -123,7 +123,7 @@ module.exports = {
           prerequisites: ['se-stacks-queues'],
           skills: ['Binary Trees', 'BST', 'Trie'],
           concepts: ['Bottom-up vs top-down tree DFS', 'Lowest Common Ancestor (LCA)', 'Trie insert/prefix search'],
-          resources: [{ title: 'LeetCode Tree & Trie Archive', type: 'documentation', url: 'https://leetcode.com/' }],
+          resources: [{ title: 'LeetCode Tree & Trie Archive', type: 'documentation', url: 'https://www.geeksforgeeks.org/' }],
           practiceIdeas: ['Implement a Trie-backed autocomplete engine and BST iterator']
         },
         {

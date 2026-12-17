@@ -71,7 +71,7 @@ module.exports = {
           concepts: ['IP54/IP65/IP67 enclosure ratings', 'FRLS vs fire-survival (FS) cables', 'Switchroom statutory clearances'],
           resources: [
             { title: 'CEA Electrical Safety Regulations', type: 'documentation', url: 'https://cea.nic.in/' },
-            { title: 'IEC Standards Portal', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC Standards Portal', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Create a checklist of CEIG statutory clearance and fire-safety requirements for an 11 kV / 415 V substation room']
         }
@@ -110,7 +110,7 @@ module.exports = {
           skills: ['Cable Sizing', 'Voltage Drop', 'Short-Circuit Withstand'],
           concepts: ['Ambient, grouping & soil thermal derating', '3% / 5% voltage drop limits', 'Adiabatic short-circuit check (k^2*S^2 >= I^2*t)'],
           resources: [
-            { title: 'IEC 60364 / Cable Sizing Reference', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC 60364 / Cable Sizing Reference', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Build a Python/Excel cable sizing calculator enforcing all 3 checks (ampacity, drop, short-circuit)']
         }
@@ -172,7 +172,7 @@ module.exports = {
           skills: ['IS 3043 Earthing', 'IEC 62305 Lightning', 'SPDs'],
           concepts: ['TN-S vs TT earthing topologies', 'Earth resistance & soil resistivity', 'Rolling sphere LPL I–IV & Type 1+2 SPDs'],
           resources: [
-            { title: 'IEC 62305 Lightning Protection', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC 62305 Lightning Protection', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Determine rolling-sphere lightning protection level and down-conductor spacing for a 30m × 20m factory']
         },
@@ -227,7 +227,7 @@ module.exports = {
           skills: ['IEC 61439', 'Busbar Sizing', 'Panel Form 1-4b'],
           concepts: ['IEC 61439 Form 1/2/3b/4b separation', 'Busbar skin effect & derating', 'Short-circuit support insulator spacing'],
           resources: [
-            { title: 'IEC 61439 Low-Voltage Assemblies', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC 61439 Low-Voltage Assemblies', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Size main horizontal Cu busbars for a 1600A Form-4b PCC panel with temperature-rise derating']
         }

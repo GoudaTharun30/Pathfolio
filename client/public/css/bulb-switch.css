@@ -1,58 +1,83 @@
 /*
  * From Uiverse.io by pandey_saurav_ - https://uiverse.io/pandey_saurav_/friendly-insect-59
  * MIT License, Copyright (c) pandey_saurav_ (Saurav Pandey)
+ *
+ * Lightbulb Theme Switch:
+ * Normal theme: clean 52px circle, dark off-state (rgb(46, 46, 46)), #A16207 + soft yellow glow when light mode is on.
+ * Paper World theme: matches the Paper sketchbook aesthetic with ink border and offset paper shadow.
  */
 
 .bulb-theme-switch-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
 }
 
 .bulb-theme-switch-input {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .bulb-theme-switch {
-  width: fit-content;
-  padding: 8px;
-  background-color: rgb(46, 46, 46);
-  border-radius: 50px;
+  width: 52px !important;
+  height: 52px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background-color: rgb(46, 46, 46) !important;
+  border: none !important;
+  border-radius: 50% !important;
+  box-shadow: none !important;
   z-index: 1;
   cursor: pointer;
-  display: flex;
+  display: inline-flex !important;
   align-items: center;
   justify-content: center;
-  transition: all 0.7s;
+  transition: all 0.7s !important;
   line-height: 0;
+  font-family: system-ui, -apple-system, sans-serif !important;
 }
 
 .bulb-theme-switch svg {
-  height: 1.65em;
-  width: 1.65em;
+  height: 26px !important;
+  width: 26px !important;
   display: block;
 }
 
-.bulb-theme-switch-input:checked + .bulb-theme-switch {
-  background-color: rgb(161, 91, 0);
-  box-shadow: 0px 0px 100px rgb(255, 196, 0);
+.bulb-theme-switch:hover {
+  transform: scale(1.04);
 }
 
-/* Paper World Theme Blend */
+.bulb-theme-switch-input:focus-visible + .bulb-theme-switch {
+  outline: 2px solid #FACC15;
+  outline-offset: 3px;
+}
+
+.bulb-theme-switch-input:checked + .bulb-theme-switch {
+  background-color: #A16207 !important;
+  border: none !important;
+  box-shadow: 0px 0px 48px rgba(255, 196, 0, 0.75), 0px 0px 14px rgba(255, 220, 100, 0.45) !important;
+}
+
+/* Paper World Theme Blend (matches the uploaded reference image) */
 .theme-paper .bulb-theme-switch {
-  background-color: #2A2E38;
-  border: 2px solid var(--paper-ink, #171717);
-  box-shadow: 2px 2px 0px var(--paper-ink, #171717);
+  background-color: #2A2E38 !important;
+  border: 2px solid var(--paper-ink, #171717) !important;
+  box-shadow: 2px 2px 0px var(--paper-ink, #171717) !important;
 }
 
 .theme-paper .bulb-theme-switch-input:checked + .bulb-theme-switch {
-  background-color: #C47600;
-  border-color: #171717;
-  box-shadow: 2px 2px 0px #171717, 0px 0px 65px rgba(255, 196, 0, 0.85);
+  background-color: #C47600 !important;
+  border: 2px solid #171717 !important;
+  box-shadow: 2px 2px 0px #171717, 0px 0px 42px rgba(255, 196, 0, 0.75) !important;
 }
 
 [data-theme="dark"] .theme-paper .bulb-theme-switch,
 .theme-paper[data-theme="dark"] .bulb-theme-switch {
-  border-color: var(--paper-ink, #F4F1EA);
-  box-shadow: 2px 2px 0px #0E1013;
+  border: 2px solid var(--paper-ink, #F4F1EA) !important;
+  box-shadow: 2px 2px 0px #0E1013 !important;
 }

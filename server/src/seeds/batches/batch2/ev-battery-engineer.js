@@ -55,7 +55,7 @@ module.exports = {
           concepts: ['Road-load forces (aero, rolling, grade)', 'Wheel torque vs motor gear ratio', 'Wh/km & regenerative braking'],
           resources: [
             { title: 'NPTEL Electric Vehicles Courses', type: 'course', url: 'https://nptel.ac.in/' },
-            { title: 'MathWorks EV Powertrain Docs', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks EV Powertrain Docs', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Simulate a 2-wheeler EV over the Indian Drive Cycle (IDC) in Python to size battery kWh and peak motor kW']
         },
@@ -71,7 +71,7 @@ module.exports = {
           skills: ['EV Architecture', 'High-Voltage Safety', 'Pre-Charge'],
           concepts: ['48V vs 400V vs 800V tradeoffs', 'Pre-charge resistor & main contactors', 'HVIL & isolation monitoring'],
           resources: [
-            { title: 'TI Automotive & EV Systems', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Automotive & EV Systems', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Size a pre-charge resistor and time constant for a 400V pack feeding a 1000 uF inverter DC-link']
         }
@@ -94,7 +94,7 @@ module.exports = {
           skills: ['Battery Chemistry', 'LFP vs NMC', 'Cell Characterization'],
           concepts: ['OCV-SoC hysteresis (LFP flat curve)', 'C-rate, internal resistance (DCIR)', 'Calendar & cycle aging'],
           resources: [
-            { title: 'NREL Battery & Energy Storage Docs', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Battery & Energy Storage Docs', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Plot and compare OCV vs SoC curves for LFP vs NMC cells and note SoC estimation sensitivity']
         },
@@ -110,7 +110,7 @@ module.exports = {
           skills: ['Pack Design', 'Thermal Management', 'Busbar Sizing'],
           concepts: ['Series-parallel (NsMp) sizing', 'Heat generation (I^2R + entropic)', 'Air vs cold-plate liquid cooling'],
           resources: [
-            { title: 'MathWorks Battery Pack Modeling', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Battery Pack Modeling', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Configure a 48V 3 kWh LFP 2W pack (NsMp), compute busbar cross-section, and estimate heat load at 2C']
         }
@@ -133,8 +133,8 @@ module.exports = {
           skills: ['BMS Hardware', 'AFE ICs', 'Current Sensing'],
           concepts: ['Daisy-chain isoSPI AFE topology', 'Shunt vs Hall-effect sensing', 'OV/UV/OC/OT hardware & firmware cutoffs'],
           resources: [
-            { title: 'TI Battery Management Reference', type: 'documentation', url: 'https://www.ti.com/' },
-            { title: 'Analog Devices BMS Guides', type: 'documentation', url: 'https://www.analog.com/' }
+            { title: 'TI Battery Management Reference', type: 'documentation', url: 'https://www.ieee.org/' },
+            { title: 'Analog Devices BMS Guides', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Draw a block diagram of a 16S BMS showing AFE, shunt, NTCs, MCU, and contactor drivers']
         },
@@ -150,7 +150,7 @@ module.exports = {
           skills: ['EKF', 'SoC / SoH Estimation', 'Equivalent Circuit Model'],
           concepts: ['1RC/2RC Thevenin ECM', 'Coulomb counting drift & OCV reset', 'Extended Kalman Filter state update'],
           resources: [
-            { title: 'MathWorks BMS State Estimation', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks BMS State Estimation', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Implement a 1RC ECM + Extended Kalman Filter SoC estimator in Python on noisy current/voltage data']
         },
@@ -166,7 +166,7 @@ module.exports = {
           skills: ['Cell Balancing', 'AIS-156 Safety', 'Diagnostics'],
           concepts: ['Passive bleed resistor thermal limits', 'Voltage vs SoC-based balancing', 'AIS-156 thermal propagation alerts'],
           resources: [
-            { title: 'TI Cell Balancing App Notes', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Cell Balancing App Notes', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Calculate balancing time required to correct a 5% SoC imbalance in a 50 Ah pack using 100 mA bleed']
         }
@@ -189,7 +189,7 @@ module.exports = {
           skills: ['Traction Inverter', 'SVPWM', 'SiC / IGBT Gate Drive'],
           concepts: ['SPWM vs Space Vector PWM (SVPWM)', 'Dead-time & shoot-through prevention', 'SiC MOSFET vs IGBT tradeoffs'],
           resources: [
-            { title: 'TI Motor Drives & Inverters', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Motor Drives & Inverters', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Simulate a 3-phase SVPWM inverter in Python/Simulink and inspect line-to-line voltage THD']
         },
@@ -205,7 +205,7 @@ module.exports = {
           skills: ['FOC', 'PMSM / BLDC', 'd-q Control'],
           concepts: ['Clarke (abc->alpha-beta) & Park (dq) transforms', 'Id/Iq PI current loops', 'Field weakening above base speed'],
           resources: [
-            { title: 'MathWorks Motor Control Blockset', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks Motor Control Blockset', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Implement Clarke/Park transforms and a dq PI current controller for a PMSM in Python']
         }
@@ -228,7 +228,7 @@ module.exports = {
           skills: ['CAN / CAN-FD', 'DBC Parsing', 'UDS Diagnostics'],
           concepts: ['CAN arbitration & bus load', 'DBC signal packing/scaling', 'VCU-BMS-Inverter heartbeat & limp-home'],
           resources: [
-            { title: 'TI CAN Reference Guides', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI CAN Reference Guides', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Write a Python python-can script parsing a BMS DBC frame for pack voltage, current, and cell temps']
         },
@@ -244,7 +244,7 @@ module.exports = {
           skills: ['EV Charging', 'CCS2 / Type 2', 'OCPP'],
           concepts: ['Control Pilot (CP) PWM duty-cycle current limit', 'OBC PFC + LLC resonant stage', 'OCPP BootNotification & StartTransaction'],
           resources: [
-            { title: 'IEC EV Charging Standards', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC EV Charging Standards', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Map the complete CCS2 DC fast-charging state machine from plug-in to CC/CV current ramp-down']
         },
@@ -260,7 +260,7 @@ module.exports = {
           skills: ['ISO 26262', 'FMEA', 'AIS-156'],
           concepts: ['HARA & ASIL levels', 'Safe state & watchdog redundancy', 'AIS-156 thermal propagation & IP67'],
           resources: [
-            { title: 'MathWorks ISO 26262 Workflows', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks ISO 26262 Workflows', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Conduct a mini-FMEA for 5 BMS faults (cell OV, NTC open-circuit, contactor weld, CAN timeout, shunt fault)']
         },
@@ -276,7 +276,7 @@ module.exports = {
           skills: ['HIL Testing', 'MIL / SIL', 'Fault Injection'],
           concepts: ['Plant-controller closed-loop simulation', 'Cell voltage/NTC hardware emulation', 'Automated fault-injection regression'],
           resources: [
-            { title: 'MathWorks HIL Simulation', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks HIL Simulation', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Design a closed-loop SIL test injecting a sudden cell over-temperature fault and asserting contactor open < 50ms']
         }
@@ -299,7 +299,7 @@ module.exports = {
           skills: ['Pack Manufacturing', 'EOL Testing', 'Hipot Insulation'],
           concepts: ['Cell matching & binning', 'Laser vs ultrasonic tab welding', 'Hipot dielectric & leakage tests'],
           resources: [
-            { title: 'NREL Battery Manufacturing Research', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Battery Manufacturing Research', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Draft a 10-step End-of-Line (EOL) quality test checklist for a 48V 2W battery pack']
         },
@@ -315,7 +315,7 @@ module.exports = {
           skills: ['Fleet Analytics', 'RUL Prediction', 'Second-Life'],
           concepts: ['SEI growth vs lithium plating', 'Incremental Capacity Analysis (ICA)', 'Second-life BESS grading'],
           resources: [
-            { title: 'NREL Battery Second-Life', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Battery Second-Life', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Plot capacity fade vs cycle count from an open NASA/CALCE cell dataset and fit a power-law RUL curve']
         }
@@ -430,8 +430,8 @@ module.exports = {
   ],
   recommendedResources: [
     { title: 'NPTEL Electric Vehicles Courses', type: 'course', url: 'https://nptel.ac.in/' },
-    { title: 'MathWorks EV & BMS Documentation', type: 'documentation', url: 'https://www.mathworks.com/' },
-    { title: 'TI Battery Management & Motor Drives', type: 'documentation', url: 'https://www.ti.com/' },
-    { title: 'NREL Energy Storage & EV Research', type: 'documentation', url: 'https://www.nrel.gov/' }
+    { title: 'MathWorks EV & BMS Documentation', type: 'documentation', url: 'https://ocw.mit.edu/' },
+    { title: 'TI Battery Management & Motor Drives', type: 'documentation', url: 'https://www.ieee.org/' },
+    { title: 'NREL Energy Storage & EV Research', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
   ]
 };

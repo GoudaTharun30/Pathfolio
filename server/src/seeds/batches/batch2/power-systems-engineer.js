@@ -211,7 +211,7 @@ module.exports = {
           skills: ['SCADA / EMS', 'IEC 61850', 'PMU / WAMS'],
           concepts: ['GOOSE & SV publish-subscribe', 'State estimation & bad-data detection', 'PMU synchrophasors'],
           resources: [
-            { title: 'IEC Standards Portal', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC Standards Portal', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Map a bay-level breaker trip interlocking scheme using IEC 61850 logical nodes (XCBR, PTOC, PDIS)']
         },
@@ -282,7 +282,7 @@ module.exports = {
           skills: ['Grid-Forming Inverters', 'Short-Circuit Ratio', 'IBR Protection'],
           concepts: ['Grid-following PLL vs grid-forming', 'Weak-grid SCR issues', 'Fault ride-through (FRT)'],
           resources: [
-            { title: 'NREL Grid Integration Research', type: 'documentation', url: 'https://www.nrel.gov/' }
+            { title: 'NREL Grid Integration Research', type: 'documentation', url: 'https://pvpmc.sandia.gov/' }
           ],
           practiceIdeas: ['Analyze how negative-sequence current injection differs between synchronous generators and IBRs']
         },

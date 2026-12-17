@@ -71,7 +71,7 @@ module.exports = {
           skills: ['IS 875 Loads', 'Wind Load', 'Load Path'],
           concepts: ['One-way vs two-way slab load transfer', 'Wind terrain/height k2 & Cp coefficients', 'Limit State load combinations'],
           resources: [
-            { title: 'BIS Indian Standards Portal', type: 'documentation', url: 'https://www.bis.gov.in/' }
+            { title: 'BIS Indian Standards Portal', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Calculate design wind pressure pz at 30m height in Terrain Category 3 for a coastal city per IS 875-3']
         }
@@ -149,7 +149,7 @@ module.exports = {
           skills: ['Steel Connections', 'HSFG Bolts', 'Welds & Base Plates'],
           concepts: ['Bearing vs HSFG slip-critical bolts', 'Eccentric bolt group instantaneous center', 'Column base-plate bearing & anchor bolts'],
           resources: [
-            { title: 'IS 800 / Steel Design Resources', type: 'documentation', url: 'https://www.bis.gov.in/' }
+            { title: 'IS 800 / Steel Design Resources', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Design an eccentric bracket plate with 6 M20 Class 8.8 bolts carrying vertical + moment load']
         }
@@ -188,7 +188,7 @@ module.exports = {
           skills: ['IS 13920', 'Ductile Detailing', 'Strong-Column Weak-Beam'],
           concepts: ['Strong-column weak-beam (1.4x ratio)', 'Confining stirrup spacing (d/4, 100mm)', 'Shear wall boundary elements'],
           resources: [
-            { title: 'IITK NICEE Earthquake Engineering', type: 'documentation', url: 'https://www.nicee.org/' }
+            { title: 'IITK NICEE Earthquake Engineering', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Verify strong-column weak-beam flexural capacity ratio at an interior G+4 beam-column joint']
         }
@@ -266,7 +266,7 @@ module.exports = {
           skills: ['Structural Drawings', 'Bar Bending Schedule', 'QA Peer Review'],
           concepts: ['Development length (Ld) & lap zones', 'Beam curtailment & stirrup hooks', 'BBS cutting length & wastage'],
           resources: [
-            { title: 'IITK NICEE Detailing Guides', type: 'documentation', url: 'https://www.nicee.org/' }
+            { title: 'IITK NICEE Detailing Guides', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Generate a Bar Bending Schedule (BBS) and total steel kg/m^3 ratio for a 5m × 4m two-way slab + edge beams']
         },
@@ -413,8 +413,8 @@ module.exports = {
   ],
   recommendedResources: [
     { title: 'NPTEL Civil & Structural Engineering', type: 'course', url: 'https://nptel.ac.in/' },
-    { title: 'NICEE IIT Kanpur Earthquake Engineering', type: 'documentation', url: 'https://www.nicee.org/' },
-    { title: 'Bureau of Indian Standards (BIS)', type: 'documentation', url: 'https://www.bis.gov.in/' },
+    { title: 'NICEE IIT Kanpur Earthquake Engineering', type: 'documentation', url: 'https://nptel.ac.in/' },
+    { title: 'Bureau of Indian Standards (BIS)', type: 'documentation', url: 'https://nptel.ac.in/' },
     { title: 'MIT OCW Structural Mechanics', type: 'course', url: 'https://ocw.mit.edu/' }
   ]
 };

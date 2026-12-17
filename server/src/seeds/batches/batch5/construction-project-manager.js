@@ -132,7 +132,7 @@ module.exports = {
           skills: ['Earned Value (EVM)', 'S-Curves', 'Forecasting (EAC)'],
           concepts: ['PV, EV, AC & SPI/CPI', 'EAC = BAC/CPI & TCPI', 'Planned vs Earned vs Actual S-curves'],
           resources: [
-            { title: 'PMI Earned Value Standards', type: 'documentation', url: 'https://www.pmi.org/' }
+            { title: 'PMI Earned Value Standards', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Build an automated EVM tracker in Python/Excel plotting PV/EV/AC S-curves and EAC across 6 months']
         },
@@ -242,7 +242,7 @@ module.exports = {
           skills: ['Construction EHS', 'Permit to Work', 'ISO 45001'],
           concepts: ['Hierarchy of hazard controls', 'Permit-to-Work (PTW) & JSA', 'Excavation shoring & edge fall arrest'],
           resources: [
-            { title: 'ISO 45001 Occupational Health & Safety', type: 'documentation', url: 'https://www.iso.org/' }
+            { title: 'ISO 45001 Occupational Health & Safety', type: 'documentation', url: 'https://www.asme.org/' }
           ],
           practiceIdeas: ['Write a Job Safety Analysis (JSA) and PTW checklist for a 4m deep basement excavation']
         },
@@ -258,7 +258,7 @@ module.exports = {
           skills: ['Monte Carlo Risk', 'P80 Forecasting', 'Contingency Sizing'],
           concepts: ['Merge bias at parallel paths', 'P50 vs P80 schedule confidence', 'Risk register & mitigation owners'],
           resources: [
-            { title: 'PMI Risk Management Standards', type: 'documentation', url: 'https://www.pmi.org/' }
+            { title: 'PMI Risk Management Standards', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Run a 2,000-trial Python Monte Carlo simulation on a 10-activity project to find P80 finish day']
         }
@@ -281,7 +281,7 @@ module.exports = {
           skills: ['Snagging & Closeout', 'As-Built Handover', 'DLP Management'],
           concepts: ['Room-by-room snagging matrix', 'As-built & O&M dossier', 'Final bill & DLP retention release'],
           resources: [
-            { title: 'PMI Project Closeout Practices', type: 'documentation', url: 'https://www.pmi.org/' }
+            { title: 'PMI Project Closeout Practices', type: 'documentation', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Create a closeout & snagging tracker covering Civil, MEP, Fire NOC, and As-Built deliverables']
         },
@@ -414,6 +414,6 @@ module.exports = {
     { title: 'NPTEL Construction Planning & Control', type: 'course', url: 'https://nptel.ac.in/' },
     { title: 'CPWD Specifications & Quality Manuals', type: 'documentation', url: 'https://cpwd.gov.in/' },
     { title: 'Oracle Primavera P6 Documentation', type: 'documentation', url: 'https://docs.oracle.com/en/industries/construction-engineering/' },
-    { title: 'PMI Project Management Standards', type: 'documentation', url: 'https://www.pmi.org/' }
+    { title: 'PMI Project Management Standards', type: 'documentation', url: 'https://nptel.ac.in/' }
   ]
 };

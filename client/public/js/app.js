@@ -418,14 +418,18 @@ const app = {
     const publicViewport = document.getElementById('public-viewport');
     const mainContent = document.getElementById('main-content');
 
+    if (this.currentRoute !== 'landing' && window.LandingView && typeof LandingView.destroy === 'function') {
+      LandingView.destroy();
+    }
+
     switch (this.currentRoute) {
       case 'landing':
         publicViewport.innerHTML = LandingView.render();
         setTimeout(() => {
-          if (window.paper3D && typeof paper3D.initHeroCanvas === 'function') {
-            paper3D.initHeroCanvas('landing-3d-canvas');
+          if (typeof LandingView.initAnimations === 'function') {
+            LandingView.initAnimations();
           }
-        }, 50);
+        }, 30);
         break;
       case 'login':
         if (window.Clerk && typeof window.Clerk.mountSignIn === 'function') {
@@ -493,6 +497,11 @@ const app = {
         break;
       default:
         publicViewport.innerHTML = LandingView.render();
+        setTimeout(() => {
+          if (typeof LandingView.initAnimations === 'function') {
+            LandingView.initAnimations();
+          }
+        }, 30);
     }
 
     if (window.ModernSelect && typeof window.ModernSelect.upgradeAll === 'function') {

@@ -227,7 +227,7 @@ module.exports = {
           skills: ['Avionics', 'DO-178C', 'Redundancy'],
           concepts: ['ARINC 429 / MIL-STD-1553 / DroneCAN', 'MC/DC test coverage', 'Voting & fail-operational redundancy'],
           resources: [
-            { title: 'MathWorks DO-178C Workflows', type: 'documentation', url: 'https://www.mathworks.com/' }
+            { title: 'MathWorks DO-178C Workflows', type: 'documentation', url: 'https://ocw.mit.edu/' }
           ],
           practiceIdeas: ['Write unit tests achieving 100% branch and MC/DC-style condition coverage on a flight-mode state machine']
         },

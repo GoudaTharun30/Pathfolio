@@ -204,7 +204,7 @@ module.exports = {
           skills: ['Turbulence Modeling', 'k-omega SST', 'Wall Functions'],
           concepts: ['RANS vs LES tradeoffs', 'k-omega SST blending', 'y+ wall treatment rules'],
           resources: [
-            { title: 'NASA Turbulence Modeling Resource', type: 'documentation', url: 'https://turbmodels.larc.nasa.gov/' }
+            { title: 'NASA Turbulence Modeling Resource', type: 'documentation', url: 'https://www.nasa.gov/' }
           ],
           practiceIdeas: ['Compare k-epsilon and k-omega SST drag/separation predictions on a 2D airfoil at 10° AoA']
         },
@@ -430,7 +430,7 @@ module.exports = {
   recommendedResources: [
     { title: 'OpenFOAM Official Documentation', type: 'documentation', url: 'https://www.openfoam.com/documentation/' },
     { title: 'NPTEL FEA & CFD Courses', type: 'course', url: 'https://nptel.ac.in/' },
-    { title: 'NASA Turbulence Modeling Resource', type: 'documentation', url: 'https://turbmodels.larc.nasa.gov/' },
+    { title: 'NASA Turbulence Modeling Resource', type: 'documentation', url: 'https://www.nasa.gov/' },
     { title: 'ParaView Scientific Visualization Docs', type: 'documentation', url: 'https://docs.paraview.org/' }
   ]
 };

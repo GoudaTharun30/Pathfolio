@@ -54,7 +54,7 @@ module.exports = {
           skills: ['Analog Circuits', 'MOSFET Switching', 'Op-Amps'],
           concepts: ['Op-amp gain & rail-to-rail limits', 'N-MOS/P-MOS gate drive & Rds(on)', 'I2C/SPI pull-up & series termination'],
           resources: [
-            { title: 'Texas Instruments Reference Designs', type: 'documentation', url: 'https://www.ti.com/' },
+            { title: 'Texas Instruments Reference Designs', type: 'documentation', url: 'https://www.ieee.org/' },
             { title: 'NPTEL Analog Electronic Circuits', type: 'course', url: 'https://nptel.ac.in/' }
           ],
           practiceIdeas: ['Simulate a 0–24V to 0–3.3V op-amp + divider ADC front-end with clamping diode in LTspice/ngspice']
@@ -71,7 +71,7 @@ module.exports = {
           skills: ['Component Selection', 'Datasheets', 'BOM Engineering'],
           concepts: ['MLCC dielectric (C0G vs X7R vs Y5V)', 'Inductor Isat vs Irms', 'Power dissipation & thermal derating'],
           resources: [
-            { title: 'Analog Devices Technical Articles', type: 'documentation', url: 'https://www.analog.com/' }
+            { title: 'Analog Devices Technical Articles', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Audit a 3.3V buck converter BOM checking voltage rating (2x derating) and DC-bias capacitance']
         }
@@ -110,7 +110,7 @@ module.exports = {
           skills: ['Buck Converters', 'LDOs', 'ESD / TVS Protection'],
           concepts: ['Switching hot-loop minimization', 'Thermal dissipation & efficiency', 'USB-C CC resistors & TVS diodes'],
           resources: [
-            { title: 'TI Power Management Guides', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Power Management Guides', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Design a 12V-to-5V buck + 5V-to-3.3V LDO power sheet with reverse-polarity P-MOSFET protection']
         }
@@ -165,7 +165,7 @@ module.exports = {
           skills: ['IPC-2152', 'Thermal Vias', 'Power Integrity'],
           concepts: ['IPC-2152 trace ampacity', 'Thermal relief vs direct pad', 'Buck input cap hot-loop area'],
           resources: [
-            { title: 'TI PCB Layout Guidelines', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI PCB Layout Guidelines', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Lay out a 3A synchronous buck converter keeping the VIN-SW-GND loop under 40 mm^2']
         }
@@ -227,7 +227,7 @@ module.exports = {
           skills: ['Mixed-Signal Layout', 'ADC Front-End', 'Grounding'],
           concepts: ['Unified vs split ground myth', 'Guard rings & Kelvin sensing', 'Star power filtering'],
           resources: [
-            { title: 'Analog Devices Mixed-Signal Grounding', type: 'documentation', url: 'https://www.analog.com/' }
+            { title: 'Analog Devices Mixed-Signal Grounding', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Place a 24-bit load-cell/sensor ADC with Kelvin sense traces and solid ground return']
         },
@@ -282,7 +282,7 @@ module.exports = {
           skills: ['Galvanic Isolation', 'CAN / RS-485', 'Creepage & Clearance'],
           concepts: ['Creepage vs clearance (IEC 62368)', 'Split-termination CAN bus', 'Isolated DC-DC + digital isolator'],
           resources: [
-            { title: 'TI Isolation Reference Guides', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Isolation Reference Guides', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Lay out an isolated CAN-FD node with 4mm creepage keepout zone across the isolation barrier']
         },
@@ -298,7 +298,7 @@ module.exports = {
           skills: ['USB-C PD', 'Battery Charging', 'Power Path'],
           concepts: ['CC1/CC2 PD negotiation', 'CC/CV Li-Ion charge profile', 'NTC thermal protection'],
           resources: [
-            { title: 'TI Battery Management Docs', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Battery Management Docs', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Design a single-cell Li-Ion USB-C charger + 3.3V power-path schematic in KiCad']
         }
@@ -413,8 +413,8 @@ module.exports = {
   ],
   recommendedResources: [
     { title: 'KiCad Official Documentation', type: 'documentation', url: 'https://docs.kicad.org/' },
-    { title: 'Texas Instruments Reference Designs & App Notes', type: 'documentation', url: 'https://www.ti.com/' },
-    { title: 'Analog Devices Technical Library', type: 'documentation', url: 'https://www.analog.com/' },
+    { title: 'Texas Instruments Reference Designs & App Notes', type: 'documentation', url: 'https://www.ieee.org/' },
+    { title: 'Analog Devices Technical Library', type: 'documentation', url: 'https://www.ieee.org/' },
     { title: 'NPTEL Electronic Systems & PCB Courses', type: 'course', url: 'https://nptel.ac.in/' }
   ]
 };

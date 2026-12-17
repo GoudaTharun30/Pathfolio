@@ -71,7 +71,7 @@ module.exports = {
           skills: ['Ag/AgCl Electrodes', 'PPG Pulse Oximetry', 'Medical Sensors'],
           concepts: ['Electrode-skin impedance model', 'Red/IR Beer-Lambert SpO2 ratio', 'Piezoelectric & strain-gauge blood pressure'],
           resources: [
-            { title: 'Analog Devices Healthcare & Biopotential', type: 'documentation', url: 'https://www.analog.com/' }
+            { title: 'Analog Devices Healthcare & Biopotential', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Derive the Red/IR modulation ratio R for SpO2 estimation from dual-wavelength PPG signals']
         }
@@ -94,7 +94,7 @@ module.exports = {
           skills: ['Instrumentation Amplifiers', 'CMRR', 'DRL Circuit'],
           concepts: ['3-op-amp INA CMRR', 'Driven-Right-Leg (DRL) feedback', 'Defibrillator & ESD input clamping'],
           resources: [
-            { title: 'TI Medical & Healthcare AFEs', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Medical & Healthcare AFEs', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Simulate a 3-op-amp INA + 0.5–40 Hz bandpass filter rejecting 50 Hz common-mode mains hum']
         },
@@ -110,7 +110,7 @@ module.exports = {
           skills: ['IEC 60601-1', 'Patient Isolation', 'Leakage Current'],
           concepts: ['Type B, BF & CF (<10 uA) limits', '2x MOPP vs MOOP creepage/clearance', 'Patient auxiliary & earth leakage'],
           resources: [
-            { title: 'IEC Medical Equipment Standards', type: 'documentation', url: 'https://www.iec.ch/' }
+            { title: 'IEC Medical Equipment Standards', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Audit an ECG wearable vs bedside monitor block diagram for Type CF 2xMOPP isolation boundaries']
         }
@@ -227,7 +227,7 @@ module.exports = {
           skills: ['Medical Wearables', 'BLE GATT', 'Power Budgeting'],
           concepts: ['Integrated biopotential AFE SPI', 'BLE GATT Heart-Rate/custom profiles', '7-day coin-cell power budget'],
           resources: [
-            { title: 'TI Wearable Medical Reference', type: 'documentation', url: 'https://www.ti.com/' }
+            { title: 'TI Wearable Medical Reference', type: 'documentation', url: 'https://www.ieee.org/' }
           ],
           practiceIdeas: ['Compute a 7-day battery capacity budget for a 250 Hz ECG + BLE wearable patch']
         },
@@ -415,6 +415,6 @@ module.exports = {
     { title: 'PhysioNet Open Biomedical Datasets', type: 'documentation', url: 'https://physionet.org/' },
     { title: 'NPTEL Biomedical Engineering Courses', type: 'course', url: 'https://nptel.ac.in/' },
     { title: 'US FDA Medical Devices Guidance', type: 'documentation', url: 'https://www.fda.gov/medical-devices' },
-    { title: 'Analog Devices Healthcare Solutions', type: 'documentation', url: 'https://www.analog.com/' }
+    { title: 'Analog Devices Healthcare Solutions', type: 'documentation', url: 'https://www.ieee.org/' }
   ]
 };
