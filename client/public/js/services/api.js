@@ -22,12 +22,23 @@ const API = {
 
   async request(endpoint, options = {}) {
     let token = this.getToken();
-    if (window.Clerk && window.Clerk.session) {
+    if (window.Clerk && window.Clerk.session && typeof window.Clerk.session.getToken === 'function') {
+      let tokenTimerId;
       try {
-        token = await window.Clerk.session.getToken();
-        window.__clerkToken = token;
+        const clerkToken = await Promise.race([
+          window.Clerk.session.getToken(),
+          new Promise((_, reject) => {
+            tokenTimerId = setTimeout(() => reject(new Error('Clerk getToken timed out')), 5000);
+          })
+        ]);
+        if (clerkToken) {
+          token = clerkToken;
+          window.__clerkToken = clerkToken;
+        }
       } catch (e) {
-        console.warn('Could not retrieve Clerk session token:', e);
+        console.warn('Could not retrieve Clerk session token, using stored token:', e);
+      } finally {
+        clearTimeout(tokenTimerId);
       }
     }
 
@@ -40,19 +51,24 @@ const API = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const controller = new AbortController();
+    const fetchTimeoutId = setTimeout(() => controller.abort(), 20000);
+
     try {
       const response = await fetch('/api' + endpoint, {
         ...options,
-        headers
+        headers,
+        signal: controller.signal
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
         if (response.status === 401 && !endpoint.includes('/auth/')) {
           this.removeToken();
           if (window.app && typeof window.app.navigate === 'function') {
             window.app.currentUser = null;
+            window.app._userButtonMounted = false;
             window.app.navigate('login');
           }
         }
@@ -63,8 +79,13 @@ const API = {
 
       return data;
     } catch (error) {
-      this.showToast(error.message, 'error');
-      throw error;
+      const finalError = error && error.name === 'AbortError'
+        ? new Error('Request timed out. Please check your connection and try again.')
+        : error;
+      this.showToast(finalError.message, 'error');
+      throw finalError;
+    } finally {
+      clearTimeout(fetchTimeoutId);
     }
   },
 
