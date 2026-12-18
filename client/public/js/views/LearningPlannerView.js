@@ -105,7 +105,7 @@ const LearningPlannerView = {
       <div style="display: flex; flex-direction: column; gap: 2rem;">
         ${Object.keys(monthsMap).map(monthNum => `
           <div class="card">
-            <h3 style="font-size: 1.25rem; color: #a5b4fc; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+            <h3 class="learning-month-heading">
               <i class="fa-solid fa-calendar-check" style="color: var(--primary);"></i> MONTH ${Number(monthNum)} SCHEDULE
             </h3>
 

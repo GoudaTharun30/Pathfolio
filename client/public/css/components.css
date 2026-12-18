@@ -622,3 +622,210 @@ select.form-control option:checked {
   gap: 0.75rem;
   background: var(--bg-card-hover);
 }
+
+/* Roadmaps & Projects Card Grids (Normal/Professional Theme + Shared Card Classes) */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.features-grid .feature-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  height: 100%;
+  min-width: 0;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  padding: 1.5rem;
+  transition: var(--transition);
+}
+
+.features-grid .feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--primary-light);
+}
+
+.roadmap-card-rec {
+  margin-bottom: 0.6rem;
+}
+
+.roadmap-card-meta,
+.project-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  gap: 0.5rem;
+}
+
+.roadmap-card-topics,
+.project-card-time {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.roadmap-card-title,
+.project-card-title {
+  font-size: 1.2rem;
+  margin-bottom: 0.45rem;
+  color: var(--text-main);
+}
+
+.roadmap-card-suitable {
+  font-size: 0.8rem;
+  color: var(--primary);
+  font-weight: 500;
+  margin-bottom: 0.75rem;
+}
+
+.roadmap-card-desc,
+.project-card-desc {
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+  min-height: 3.9em;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+.roadmap-card-skills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
+}
+
+.roadmap-card-tag {
+  opacity: 0.8;
+}
+
+.roadmap-card-stats {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.roadmap-card-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem;
+  margin-top: auto;
+}
+
+.roadmaps-empty-state {
+  grid-column: 1 / -1;
+  background-color: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 3rem;
+  text-align: center;
+}
+
+.project-card--hard {
+  border-color: #a855f7 !important;
+}
+
+.project-card-tech {
+  margin-bottom: 1rem;
+}
+
+.project-card-tech-label {
+  font-size: 0.75rem;
+  color: var(--text-subtle);
+  display: block;
+  margin-bottom: 0.3rem;
+}
+
+.project-card-tech-list {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.project-card-value {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  background: var(--bg-input);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+}
+
+.project-card-actions {
+  margin-top: auto;
+}
+
+.project-badge-easy {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--success);
+  border-color: rgba(16, 185, 129, 0.3);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.project-badge-medium {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary-light);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.project-badge-hard {
+  background: rgba(168, 85, 247, 0.18);
+  color: #9333ea;
+  border-color: rgba(168, 85, 247, 0.35);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .project-badge-hard {
+  color: #c084fc;
+}
+
+.project-section-heading {
+  font-size: 1.2rem;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.project-section-heading--easy {
+  color: var(--success);
+}
+
+.project-section-heading--medium {
+  color: var(--primary);
+}
+
+.project-section-heading--hard {
+  color: #9333ea;
+}
+
+[data-theme="dark"] .project-section-heading--hard {
+  color: #c084fc;
+}
+
+.learning-month-heading {
+  font-size: 1.25rem;
+  color: var(--primary);
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}

@@ -160,7 +160,7 @@ const ProjectsView = {
     return `
       <!-- Section 1: EASY Practice Projects -->
       <div style="margin-bottom: 2.5rem;">
-        <h3 style="font-size: 1.2rem; color: #6ee7b7; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <h3 class="project-section-heading project-section-heading--easy">
           <i class="fa-solid fa-seedling"></i> EASY — Practice Projects (2)
           <span style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">(1–5 Days • Core Concept Practice)</span>
         </h3>
@@ -171,7 +171,7 @@ const ProjectsView = {
 
       <!-- Section 2: MEDIUM Skill-Building Projects -->
       <div style="margin-bottom: 2.5rem;">
-        <h3 style="font-size: 1.2rem; color: #818cf8; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <h3 class="project-section-heading project-section-heading--medium">
           <i class="fa-solid fa-layer-group"></i> MEDIUM — Skill-Building Projects (2)
           <span style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">(1–3 Weeks • Resume-Worthy Applications)</span>
         </h3>
@@ -182,7 +182,7 @@ const ProjectsView = {
 
       <!-- Section 3: HARD Portfolio-Level Project -->
       <div style="margin-bottom: 2rem;">
-        <h3 style="font-size: 1.2rem; color: #c084fc; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+        <h3 class="project-section-heading project-section-heading--hard">
           <i class="fa-solid fa-trophy"></i> HARD — Portfolio-Level Project (1)
           <span style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">(3–8+ Weeks • Standout Technical Capability)</span>
         </h3>
@@ -194,48 +194,50 @@ const ProjectsView = {
   },
 
   renderProjectCard(p, difficultyType) {
-    const badgeStyle = difficultyType === 'easy' 
-      ? 'background: rgba(16, 185, 129, 0.15); color: #6ee7b7;'
+    const badgeClass = difficultyType === 'easy'
+      ? 'project-badge-easy'
       : difficultyType === 'medium'
-      ? 'background: rgba(99, 102, 241, 0.15); color: #a5b4fc;'
-      : 'background: rgba(168, 85, 247, 0.2); color: #c084fc;';
+      ? 'project-badge-medium'
+      : 'project-badge-hard';
 
-    const borderStyle = difficultyType === 'hard' ? 'border-color: #a855f7;' : '';
+    const cardExtraClass = difficultyType === 'hard' ? ' project-card--hard' : '';
 
     return `
-      <div class="feature-card" style="display: flex; flex-direction: column; ${borderStyle}">
+      <div class="feature-card project-card${cardExtraClass}">
         
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-          <span class="badge" style="${badgeStyle} text-transform: uppercase; font-weight: 700;">
+        <div class="project-card-meta">
+          <span class="badge ${badgeClass}">
             #${p.recommendedOrder || 1} • ${p.difficulty}
           </span>
-          <span style="font-size: 0.8rem; color: var(--text-muted);">
+          <span class="project-card-time">
             <i class="fa-solid fa-clock"></i> ${p.estimatedTime || '1-2 weeks'}
           </span>
         </div>
 
-        <h3 style="font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--text-main);">${p.title}</h3>
-        <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem; flex: 1; height: 60px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">
+        <h3 class="project-card-title">${p.title}</h3>
+        <p class="project-card-desc">
           ${p.description}
         </p>
 
         <!-- Technologies & Skills -->
-        <div style="margin-bottom: 1rem;">
-          <strong style="font-size: 0.75rem; color: var(--text-subtle); display: block; margin-bottom: 0.3rem;">TECHNOLOGIES & SKILLS:</strong>
-          <div style="display: flex; gap: 0.35rem; flex-wrap: wrap;">
+        <div class="project-card-tech">
+          <strong class="project-card-tech-label">TECHNOLOGIES & SKILLS:</strong>
+          <div class="project-card-tech-list">
             ${(p.technologies || []).map(t => `<span class="badge">${t}</span>`).join('')}
           </div>
         </div>
 
         <!-- Value Indicators -->
-        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--text-muted); background: var(--bg-input); padding: 0.5rem 0.75rem; border-radius: var(--radius-sm); margin-bottom: 1.25rem;">
+        <div class="project-card-value">
           <span>Resume Value: <strong style="color: var(--success);">${p.resumeValue || 'High'}</strong></span>
           <span>Portfolio Value: <strong style="color: var(--primary);">${p.portfolioValue || 'High'}</strong></span>
         </div>
 
-        <button class="btn btn-outline btn-block btn-sm" onclick="ProjectsView.openProjectModal('${p.slug}')">
-          <i class="fa-solid fa-circle-info"></i> View Project Details
-        </button>
+        <div class="project-card-actions">
+          <button class="btn btn-outline btn-block btn-sm" onclick="ProjectsView.openProjectModal('${p.slug}')">
+            <i class="fa-solid fa-circle-info"></i> View Project Details
+          </button>
+        </div>
       </div>
     `;
   },
@@ -251,16 +253,16 @@ const ProjectsView = {
     const modal = document.getElementById('modal-root');
     const body = document.getElementById('modal-body');
 
-    const badgeStyle = p.difficulty === 'easy' 
-      ? 'background: rgba(16, 185, 129, 0.15); color: #6ee7b7;'
+    const badgeClass = p.difficulty === 'easy'
+      ? 'project-badge-easy'
       : p.difficulty === 'medium'
-      ? 'background: rgba(99, 102, 241, 0.15); color: #a5b4fc;'
-      : 'background: rgba(168, 85, 247, 0.2); color: #c084fc;';
+      ? 'project-badge-medium'
+      : 'project-badge-hard';
 
     body.innerHTML = `
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.85rem;">
         <div>
-          <span class="badge" style="${badgeStyle} text-transform: uppercase; font-weight: 700; margin-bottom: 0.3rem;">Order #${p.recommendedOrder} • ${p.difficulty}</span>
+          <span class="badge ${badgeClass}" style="margin-bottom: 0.3rem;">Order #${p.recommendedOrder} • ${p.difficulty}</span>
           <h2>${p.title}</h2>
         </div>
         <button class="btn btn-outline btn-sm" onclick="app.closeModal()"><i class="fa-solid fa-xmark"></i></button>

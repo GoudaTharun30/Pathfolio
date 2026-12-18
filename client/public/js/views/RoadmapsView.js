@@ -156,7 +156,7 @@ const RoadmapsView = {
   renderRoadmapCards() {
     if (!this.roadmaps.length) {
       return `
-        <div style="grid-column: 1 / -1; background-color: var(--bg-card); border: 1px dashed var(--border-color); border-radius: var(--radius-lg); padding: 3rem; text-align: center;">
+        <div class="roadmaps-empty-state">
           <i class="fa-solid fa-compass-drafting" style="font-size: 2.5rem; color: var(--text-subtle); margin-bottom: 1rem;"></i>
           <h3 style="margin-bottom: 0.5rem;">No career paths found</h3>
           <p style="color: var(--text-muted); font-size: 0.95rem;">Try changing your branch filter, category, or search query.</p>
@@ -173,35 +173,35 @@ const RoadmapsView = {
       const safeSlug = escapeHtml(r.slug);
 
       return `
-        <div class="feature-card" style="display: flex; flex-direction: column; position: relative;">
+        <div class="feature-card roadmap-card">
           ${recReasons ? `
-            <div style="margin-bottom: 0.6rem;">
+            <div class="roadmap-card-rec">
               <span class="badge badge-success" title="${escapeHtml(recReasons.join(' • '))}">
                 <i class="fa-solid fa-star"></i> Recommended for you
               </span>
             </div>
           ` : ''}
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; gap: 0.5rem;">
+          <div class="roadmap-card-meta">
             <span class="badge badge-primary">${escapeHtml(r.category)}</span>
-            <span style="font-size: 0.8rem; color: var(--text-muted);"><i class="fa-solid fa-list-check"></i> ${topicCount} topics</span>
+            <span class="roadmap-card-topics"><i class="fa-solid fa-list-check"></i> ${topicCount} topics</span>
           </div>
-          <h3 style="font-size: 1.2rem; margin-bottom: 0.4rem;">${escapeHtml(r.title)}</h3>
+          <h3 class="roadmap-card-title">${escapeHtml(r.title)}</h3>
           
-          <div style="font-size: 0.8rem; color: #a5b4fc; font-weight: 500; margin-bottom: 0.75rem;">
+          <div class="roadmap-card-suitable">
             <i class="fa-solid fa-graduation-cap"></i> Suitable: ${branchesList}
           </div>
 
-          <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem; flex: 1; height: 55px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;">${escapeHtml(r.description)}</p>
+          <p class="roadmap-card-desc">${escapeHtml(r.description)}</p>
           
-          <div style="display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.9rem;">
+          <div class="roadmap-card-skills">
             ${(r.requiredSkills || []).slice(0, 4).map(sk => `<span class="badge">${escapeHtml(sk)}</span>`).join('')}
-            ${(r.tags || []).slice(0, 2).map(tg => `<span class="badge" style="opacity: 0.8;">#${escapeHtml(tg)}</span>`).join('')}
+            ${(r.tags || []).slice(0, 2).map(tg => `<span class="badge roadmap-card-tag">#${escapeHtml(tg)}</span>`).join('')}
           </div>
-          <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1rem;">
+          <div class="roadmap-card-stats">
             <i class="fa-solid fa-signal"></i> ${levelCount} stages &nbsp; <i class="fa-regular fa-clock"></i> ~${estimatedHours} hours
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr auto; gap: 0.5rem;">
+          <div class="roadmap-card-actions">
             <button class="btn btn-primary btn-sm" data-roadmap-slug="${safeSlug}" onclick="app.navigate('roadmap-detail', { slug: this.dataset.roadmapSlug })">
               <i class="fa-solid fa-route"></i> View Details
             </button>

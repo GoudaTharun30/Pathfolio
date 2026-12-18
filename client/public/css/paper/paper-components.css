@@ -1069,17 +1069,20 @@
 
 /* Ensure inline colors from legacy views adapt cleanly to ink in Paper World */
 .theme-paper .feature-card h3,
-.theme-paper .feature-card div[style*="color: #a5b4fc"] {
+.theme-paper .feature-card div[style*="color: #a5b4fc"],
+.theme-paper .feature-card .roadmap-card-suitable {
   color: var(--paper-ink) !important;
   font-family: var(--paper-font-sketch);
 }
 
-.theme-paper h3[style*="color: #a5b4fc"] {
+.theme-paper h3[style*="color: #a5b4fc"],
+.theme-paper .learning-month-heading {
   color: var(--paper-ink) !important;
   font-family: var(--paper-font-sketch);
 }
 
-.theme-paper [style*="color: #a5b4fc"] {
+.theme-paper [style*="color: #a5b4fc"],
+.theme-paper .roadmap-card-suitable {
   color: var(--paper-pencil) !important;
 }
 
