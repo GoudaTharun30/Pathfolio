@@ -18,6 +18,7 @@ const memoryStore = {
   roadmaps: [],
   learningPlans: [],
   projectRecommendations: [],
+  projectProgress: [],
   resumes: [],
   portfolios: []
 };

@@ -15,7 +15,24 @@ const projectRecommendationSchema = new mongoose.Schema({
   prerequisites: [{ type: String }],
   resumeValue: { type: String, default: 'High' },
   portfolioValue: { type: String, default: 'High' },
-  developmentSteps: [{ type: String }]
+  developmentSteps: [{ type: String }],
+  relatedTopicIds: [{ type: String }],
+  unlocksAfterTopicIds: [{ type: String }],
+  tools: [{ type: String }],
+  estimatedCost: { type: String, default: 'Free' },
+  hardwareNeeded: [{ type: String }],
+  teamSize: { type: String, default: 'Solo' },
+  deliverables: [{ type: String }],
+  evaluationCriteria: [{ type: String }],
+  extensions: [{ type: String }],
+  resources: [{
+    title: { type: String },
+    type: { type: String },
+    url: { type: String }
+  }],
+  tags: [{ type: String }],
+  version: { type: Number, default: 1 },
+  source: { type: String, enum: ['curated', 'roadmap-embedded'], default: 'curated' }
 });
 
 module.exports = mongoose.model('ProjectRecommendation', projectRecommendationSchema);

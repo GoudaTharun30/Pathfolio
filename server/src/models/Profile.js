@@ -30,6 +30,8 @@ const profileSchema = new mongoose.Schema({
     description: String
   }],
   projects: [{
+    projectSlug: String,
+    source: String,
     name: String,
     description: String,
     technologies: [String],
