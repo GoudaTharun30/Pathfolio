@@ -284,6 +284,98 @@ async function runTestSuite() {
     await page.waitForTimeout(300);
 
     // ----------------------------------------------------
+    // TEST 5B: Throwing Clerk mountUserButton + Sidebar Navigation
+    // ----------------------------------------------------
+    console.log('\n[5B/6] Testing Navigation with Throwing Clerk.mountUserButton...');
+    await page.evaluate(() => {
+      app._userButtonMounted = false;
+      window.Clerk = {
+        loaded: true,
+        user: {
+          id: 'user_stub_test',
+          fullName: 'Stub Clerk User',
+          primaryEmailAddress: { emailAddress: 'stub@example.com' }
+        },
+        session: {
+          getToken: async () => localStorage.getItem('pathfolio_token')
+        },
+        mountUserButton: () => {
+          throw new Error('Stub Clerk mountUserButton failure');
+        }
+      };
+    });
+
+    const sidebarChecks = [
+      { navId: '#nav-dashboard a', urlPart: '/dashboard', titlePart: 'Dashboard' },
+      { navId: '#nav-profile a', urlPart: '/profile', titlePart: 'Profile' },
+      { navId: '#nav-roadmaps a', urlPart: '/roadmaps', titlePart: 'Roadmaps' },
+      { navId: '#nav-learning a', urlPart: '/learning', titlePart: 'Learning' },
+      { navId: '#nav-projects a', urlPart: '/projects', titlePart: 'Project' },
+      { navId: '#nav-resume a', urlPart: '/resume', titlePart: 'Resume' },
+      { navId: '#nav-portfolio a', urlPart: '/portfolio', titlePart: 'Portfolio' }
+    ];
+
+    for (const item of sidebarChecks) {
+      await page.locator(item.navId).click();
+      await page.waitForTimeout(600);
+      const currentUrl = page.url();
+      const heading = await page.locator('#page-title-heading').innerText().catch(() => '');
+      const hasMain = (await page.locator('#main-content').innerText().catch(() => '')).trim().length > 0;
+      const ok = currentUrl.includes(item.urlPart) && heading.includes(item.titlePart) && hasMain;
+      record(`Clerk throw regression [${item.urlPart}]: URL, title, and content update`, ok, `url=${currentUrl}, title="${heading}"`);
+    }
+
+    // ----------------------------------------------------
+    // TEST 5C: Rapid Clicks on 5 Sidebar Items End on Last Page
+    // ----------------------------------------------------
+    console.log('\n[5C/6] Testing Rapid Sidebar Clicks...');
+    const rapidTargets = ['#nav-dashboard a', '#nav-profile a', '#nav-roadmaps a', '#nav-learning a', '#nav-projects a'];
+    for (const sel of rapidTargets) {
+      await page.locator(sel).click();
+    }
+    await page.waitForTimeout(1000);
+    const finalUrl = page.url();
+    const finalHeading = await page.locator('#page-title-heading').innerText().catch(() => '');
+    const onProjects = finalUrl.includes('/projects') && finalHeading.includes('Project') && (await page.locator('#project-roadmap-selector').count()) > 0;
+    record('Rapid clicks on 5 sidebar items end on last page (projects)', onProjects, `url=${finalUrl}, title="${finalHeading}"`);
+
+    // ----------------------------------------------------
+    // TEST 5D: Normal Theme Roadmaps Grid Columns at 1500px and 390px
+    // ----------------------------------------------------
+    console.log('\n[5D/6] Testing Normal Theme Roadmaps Grid Responsiveness...');
+    await page.evaluate(() => {
+      localStorage.setItem('pathfolio_theme_style', 'professional');
+      document.body.classList.remove('theme-paper');
+      document.documentElement.setAttribute('data-theme-style', 'professional');
+    });
+    await page.setViewportSize({ width: 1500, height: 900 });
+    await page.locator('#nav-roadmaps a').click();
+    await page.locator('#roadmaps-cards-grid').waitFor({ state: 'visible', timeout: 10000 });
+    await page.waitForTimeout(300);
+
+    const desktopGrid = await page.evaluate(() => {
+      const grid = document.getElementById('roadmaps-cards-grid');
+      if (!grid) return { display: 'missing', cols: 0 };
+      const cs = getComputedStyle(grid);
+      const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+      return { display: cs.display, cols };
+    });
+    record('Normal theme #roadmaps-cards-grid is grid with >1 column at 1500px', desktopGrid.display === 'grid' && desktopGrid.cols > 1, `display=${desktopGrid.display}, cols=${desktopGrid.cols}`);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    const mobileGrid = await page.evaluate(() => {
+      const grid = document.getElementById('roadmaps-cards-grid');
+      if (!grid) return { display: 'missing', cols: 0 };
+      const cs = getComputedStyle(grid);
+      const cols = cs.gridTemplateColumns.split(' ').filter(Boolean).length;
+      return { display: cs.display, cols };
+    });
+    record('Normal theme #roadmaps-cards-grid has 1 column at 390px', mobileGrid.display === 'grid' && mobileGrid.cols === 1, `display=${mobileGrid.display}, cols=${mobileGrid.cols}`);
+
+    await page.setViewportSize({ width: 1366, height: 768 });
+
+    // ----------------------------------------------------
     // TEST 6: Session Termination & Logout
     // ----------------------------------------------------
     console.log('\n[6/6] Testing Logout & Cleanup...');
