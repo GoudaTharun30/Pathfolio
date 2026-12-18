@@ -485,11 +485,19 @@
 .rb-preview-scroll {
   padding: 1.5rem;
   overflow: auto;
+  max-width: 100%;
   max-height: 860px;
   display: flex;
   justify-content: center;
   align-items: flex-start;
   background: #1e293b;
+}
+
+@media (max-width: 860px) {
+  .rb-preview-scroll {
+    justify-content: flex-start;
+    padding: 0.75rem;
+  }
 }
 
 .rb-preview-stage {

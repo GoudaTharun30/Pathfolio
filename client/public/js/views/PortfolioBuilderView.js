@@ -55,7 +55,7 @@ const PortfolioBuilderView = {
       <div class="card" style="margin-bottom: 2rem;">
         <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-robot" style="color: var(--primary);"></i> Custom Portfolio AI Design Request</h3>
         <p style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 1rem;">Describe the portfolio layout, theme, or color scheme you want (e.g. "Create a dark minimalistic developer portfolio with a purple accent color and animated project cards").</p>
-        <div style="display: flex; gap: 0.5rem; max-width: 750px;">
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; max-width: 750px;">
           <input type="text" id="ai-portfolio-prompt" class="form-control" placeholder="Describe the portfolio you want..." onkeypress="if(event.key==='Enter') PortfolioBuilderView.handleAiPromptSubmit()">
           <button class="btn btn-primary btn-sm" id="ai-portfolio-btn" onclick="PortfolioBuilderView.handleAiPromptSubmit()">
             <i class="fa-solid fa-wand-magic-sparkles"></i> Generate Design
@@ -66,7 +66,7 @@ const PortfolioBuilderView = {
       <!-- Live Interactive Preview & Controls -->
       <div class="preview-container">
         <div class="preview-toolbar">
-          <div style="display: flex; align-items: center; gap: 1rem;">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem;">
             <strong style="color: var(--text-main); font-size: 1.05rem;">Live Preview</strong>
             <div class="device-toggle">
               <button class="device-btn ${this.previewMode === 'desktop' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('desktop', this)"><i class="fa-solid fa-desktop"></i> Desktop</button>
@@ -74,7 +74,7 @@ const PortfolioBuilderView = {
               <button class="device-btn ${this.previewMode === 'mobile' ? 'active' : ''}" onclick="PortfolioBuilderView.setDeviceMode('mobile', this)"><i class="fa-solid fa-mobile-screen-button"></i> Mobile</button>
             </div>
           </div>
-          <div style="display: flex; gap: 0.5rem;">
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
             <button class="btn btn-secondary btn-sm" id="portfolio-save-btn" onclick="PortfolioBuilderView.saveConfig()">
               <i class="fa-solid fa-floppy-disk"></i> Save Design
             </button>

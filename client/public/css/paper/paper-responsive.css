@@ -10,7 +10,8 @@
     box-shadow: 6px 0px 0px var(--paper-ink);
   }
 
-  .theme-paper .sidebar.open {
+  .theme-paper .sidebar.open,
+  .theme-paper .sidebar.active {
     transform: translateX(0);
   }
 
@@ -46,9 +47,17 @@
 
 /* Mobile Devices */
 @media (max-width: 768px) {
-  .theme-paper h1 { font-size: 1.9rem; }
-  .theme-paper h2 { font-size: 1.6rem; }
-  .theme-paper h3 { font-size: 1.35rem; }
+  .theme-paper h1 {
+    font-size: 1.9rem;
+  }
+
+  .theme-paper h2 {
+    font-size: 1.6rem;
+  }
+
+  .theme-paper h3 {
+    font-size: 1.35rem;
+  }
 
   .theme-paper .content-area {
     padding: 1.25rem 1rem;
@@ -82,6 +91,42 @@
     font-size: 1.7rem;
   }
 
+  .theme-paper .app-header {
+    padding: 0 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .theme-paper .header-left {
+    min-width: 0;
+    flex: 1;
+    gap: 0.6rem;
+  }
+
+  .theme-paper .page-title {
+    font-size: 1.15rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .theme-paper .header-right {
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .theme-paper .header-right .btn span {
+    display: none;
+  }
+
+  .theme-paper .user-profile-badge {
+    padding: 0.25rem;
+    gap: 0;
+  }
+
+  .theme-paper #header-user-name {
+    display: none;
+  }
+
   .theme-paper .next-steps-panel {
     padding: 1.25rem;
   }
@@ -97,4 +142,3 @@
     display: none;
   }
 }
-
