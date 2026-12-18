@@ -3,9 +3,11 @@
  */
 const DashboardView = {
   async render() {
-    const [profile, paths] = await Promise.all([
+    const [profile, paths, projectProgress, recommendedRes] = await Promise.all([
       API.request('/profile'),
-      API.request('/learning-plan/paths')
+      API.request('/learning-plan/paths'),
+      API.request('/projects/progress').catch(() => ({ completed: 0, inProgress: 0 })),
+      API.request('/projects/recommended').catch(() => ({ projects: [] }))
     ]);
 
     const activePath = (paths || []).find(p => p.isActive) || paths[0] || {};
@@ -15,7 +17,10 @@ const DashboardView = {
     const learningProgress = Number(activePath.progress) || 0;
 
     const skillsCount = (profile.skills || []).length;
-    const projectsCount = (profile.projects || []).length;
+    const completedProjectsCount = Number(projectProgress?.completed ?? (profile.projects || []).length) || 0;
+    const inProgressProjectsCount = Number(projectProgress?.inProgress ?? 0) || 0;
+    const nextProject = (recommendedRes?.projects || []).find(p => p.nextUp) || null;
+    const activeSlug = recommendedRes?.roadmapSlug || profile.activeRoadmapId || '';
 
     // Calculate profile completion %
     let profileFields = 0;
@@ -78,8 +83,8 @@ const DashboardView = {
             <span>Projects Completed</span>
             <i class="fa-solid fa-diagram-project"></i>
           </div>
-          <div class="metric-value">${projectsCount}</div>
-          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem;">Linked to resume & portfolio</div>
+          <div class="metric-value">${completedProjectsCount}</div>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.8rem;">${inProgressProjectsCount > 0 ? `${inProgressProjectsCount} in progress • ` : ''}Linked to resume &amp; portfolio</div>
         </div>
 
         <div class="metric-card paper-fold">
@@ -151,11 +156,11 @@ const DashboardView = {
             <div class="step-info">
               <span class="sketch-check-icon"><i class="fa-solid fa-circle" style="font-size: 1.1rem; color: var(--paper-ink); margin-top: 3px;"></i></span>
               <div>
-                <strong>Build a recommended project</strong>
-                <div>Complete matched projects to automatically add them to your portfolio.</div>
+                <strong>${nextProject ? `Next project: ${escapeHtml(nextProject.title)}` : 'Build a recommended project'}</strong>
+                <div>${nextProject && nextProject.reasons?.length ? escapeHtml(nextProject.reasons[0]) : 'Complete matched projects to automatically add them to your portfolio.'}</div>
               </div>
             </div>
-            <button class="btn btn-secondary btn-sm btn-hatched" onclick="app.navigate('projects')">View Projects</button>
+            <button class="btn btn-secondary btn-sm btn-hatched" data-roadmap-slug="${escapeHtml(activeSlug)}" onclick="app.navigate('projects', this.dataset.roadmapSlug ? { roadmap: this.dataset.roadmapSlug } : {})">View Projects</button>
           </div>
         </div>
       </div>

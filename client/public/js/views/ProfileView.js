@@ -174,10 +174,14 @@ const ProfileView = {
   },
 
   renderProjectForm(proj = {}, index) {
+    const isVerified = proj.source === 'pathfolio';
     return `
-      <div class="card" style="margin-bottom: 1rem; background-color: var(--bg-input);">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 0.75rem;">
-          <strong>Project #${index + 1}</strong>
+      <div class="card" style="margin-bottom: 1rem; background-color: var(--bg-input);" data-project-slug="${escapeHtml(proj.projectSlug || '')}" data-project-source="${escapeHtml(proj.source || '')}">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap;">
+          <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+            <strong>Project #${index + 1}</strong>
+            ${isVerified ? `<span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> Verified via Pathfolio</span><button type="button" class="btn btn-outline btn-sm" onclick="app.navigate('projects')" style="padding: 0.15rem 0.5rem; font-size: 0.75rem;">View in Projects</button>` : ''}
+          </div>
           <button class="btn btn-outline btn-sm" style="color: var(--danger);" onclick="ProfileView.removeProjectItem(${index})"><i class="fa-solid fa-trash"></i></button>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem;">
@@ -295,6 +299,8 @@ const ProfileView = {
     // Scrape Projects
     const projCards = document.querySelectorAll('#project-items-list .card');
     const projects = Array.from(projCards).map(card => ({
+      projectSlug: card.dataset.projectSlug || undefined,
+      source: card.dataset.projectSource || undefined,
       name: card.querySelector('.proj-name').value,
       technologies: card.querySelector('.proj-tech').value.split(',').map(s => s.trim()).filter(Boolean),
       githubUrl: card.querySelector('.proj-github').value,

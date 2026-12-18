@@ -566,7 +566,9 @@ const app = {
     ];
     const cleanRoute = path.replace(/^\//, '');
     if (validRoutes.includes(cleanRoute)) {
-      return { route: cleanRoute, params: {} };
+      const searchParams = new URLSearchParams(window.location.search);
+      const roadmapParam = searchParams.get('roadmap');
+      return { route: cleanRoute, params: roadmapParam ? { roadmap: roadmapParam } : {} };
     }
 
     return { route: 'landing', params: {} };
@@ -575,6 +577,9 @@ const app = {
   urlForRoute(route, params) {
     if (route === 'roadmap-detail' && params.slug) {
       return `/roadmaps/${encodeURIComponent(params.slug)}`;
+    }
+    if (route === 'projects' && params && params.roadmap) {
+      return `/projects?roadmap=${encodeURIComponent(params.roadmap)}`;
     }
     if (route === 'landing') {
       return '/';

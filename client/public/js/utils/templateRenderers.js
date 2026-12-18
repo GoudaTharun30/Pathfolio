@@ -55,11 +55,12 @@ const TemplateRenderers = {
             ${projects.map(p => `
               <div class="resume-item">
                 <div class="resume-item-header">
-                  <span>${p.name} ${p.role ? `(${p.role})` : ''}</span>
-                  <span style="font-size: 0.85rem; color: #64748b;">${(p.technologies || []).join(', ')}</span>
+                  <span>${escapeHtml(p.name || '')} ${p.role ? `(${escapeHtml(p.role)})` : ''}</span>
+                  <span style="font-size: 0.85rem; color: #64748b;">${(p.technologies || []).map(t => escapeHtml(t)).join(', ')}</span>
                 </div>
-                <div class="resume-item-sub">${p.description}</div>
-                ${p.githubUrl ? `<div style="font-size: 0.8rem; color: #475569;">GitHub: ${p.githubUrl}</div>` : ''}
+                <div class="resume-item-sub">${escapeHtml(p.description || '')}</div>
+                ${p.githubUrl ? `<div style="font-size: 0.8rem; color: #475569;">GitHub: ${escapeHtml(p.githubUrl)}</div>` : ''}
+                ${p.liveUrl ? `<div style="font-size: 0.8rem; color: #475569;">Live: ${escapeHtml(p.liveUrl)}</div>` : ''}
               </div>
             `).join('')}
           </section>
@@ -144,12 +145,15 @@ const TemplateRenderers = {
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.25rem;">
               ${projects.length ? projects.map(p => `
                 <div style="background: ${cardBg}; border: 1px solid ${accent}33; border-radius: 10px; padding: 1.25rem; display: flex; flex-direction: column;">
-                  <h3 style="font-size: 1.15rem; color: ${textColor}; margin-bottom: 0.5rem;">${p.name}</h3>
-                  <p style="font-size: 0.875rem; color: ${theme === 'dark' ? '#94a3b8' : '#64748b'}; margin-bottom: 1rem; flex: 1;">${p.description}</p>
+                  <h3 style="font-size: 1.15rem; color: ${textColor}; margin-bottom: 0.5rem;">${escapeHtml(p.name || '')}</h3>
+                  <p style="font-size: 0.875rem; color: ${theme === 'dark' ? '#94a3b8' : '#64748b'}; margin-bottom: 1rem; flex: 1;">${escapeHtml(p.description || '')}</p>
                   <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1rem;">
-                    ${(p.technologies || []).map(t => `<span style="font-size: 0.75rem; background: ${accent}15; color: ${accent}; padding: 0.15rem 0.5rem; border-radius: 4px;">${t}</span>`).join('')}
+                    ${(p.technologies || []).map(t => `<span style="font-size: 0.75rem; background: ${accent}15; color: ${accent}; padding: 0.15rem 0.5rem; border-radius: 4px;">${escapeHtml(t)}</span>`).join('')}
                   </div>
-                  ${p.githubUrl ? `<a href="${p.githubUrl}" style="color: ${accent}; font-size: 0.85rem; font-weight: 600;"><i class="fa-brands fa-github"></i> View Code</a>` : ''}
+                  <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                    ${p.githubUrl ? `<a href="${escapeHtml(p.githubUrl)}" target="_blank" rel="noopener noreferrer" style="color: ${accent}; font-size: 0.85rem; font-weight: 600;"><i class="fa-brands fa-github"></i> View Code</a>` : ''}
+                    ${p.liveUrl ? `<a href="${escapeHtml(p.liveUrl)}" target="_blank" rel="noopener noreferrer" style="color: ${accent}; font-size: 0.85rem; font-weight: 600;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Live Demo</a>` : ''}
+                  </div>
                 </div>
               `).join('') : `
                 <div style="color: ${theme === 'dark' ? '#94a3b8' : '#64748b'}; font-style: italic;">No projects added to profile yet. Mark recommended projects completed to feature them here!</div>

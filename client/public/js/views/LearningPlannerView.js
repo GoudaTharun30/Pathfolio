@@ -134,7 +134,7 @@ const LearningPlannerView = {
                                   <div style="font-size: 0.75rem; color: var(--text-muted);">Project Milestone</div>
                                 </div>
                               </div>
-                              <button class="btn btn-outline btn-sm" data-roadmap-slug="${escapeHtml(path.roadmapSlug)}" onclick="ProjectsView.selectedRoadmap = { slug: this.dataset.roadmapSlug }; app.navigate('projects');">
+                              <button class="btn btn-outline btn-sm" data-roadmap-slug="${escapeHtml(path.roadmapSlug)}" onclick="app.navigate('projects', { roadmap: this.dataset.roadmapSlug });">
                                 View Project
                               </button>
                             </div>
