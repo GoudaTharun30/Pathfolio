@@ -13,6 +13,7 @@ const env = require('../config/environment');
 const { sanitizeMongoUri, getTargetDbInfo } = require('../config/database');
 const CareerRoadmap = require('../models/CareerRoadmap');
 const ProjectRecommendation = require('../models/ProjectRecommendation');
+const UserProjectProgress = require('../models/UserProjectProgress');
 const seedData = require('../seeds/seedData');
 const { upsertRoadmapsMongo, upsertProjectsMongo } = require('../services/roadmapSeeder');
 
@@ -86,6 +87,7 @@ async function seedDatabase() {
     console.log('⚙️ Synchronizing collection indexes...');
     await CareerRoadmap.syncIndexes();
     await ProjectRecommendation.syncIndexes();
+    await UserProjectProgress.syncIndexes();
     console.log('✅ Collection indexes synchronized.');
 
     console.log('====================================================');
