@@ -38,7 +38,8 @@ const clerkJsPath = path.join(__dirname, '../../node_modules/@clerk/clerk-js/dis
 app.use('/clerk-js', express.static(clerkJsPath));
 
 // Serve static frontend files (always revalidate so updated JS/CSS are picked up immediately)
-const clientPublicPath = path.join(__dirname, '../../client/public');
+const frontendDir = process.env.FRONTEND === 'legacy' ? '../../client/legacy' : '../../client/dist';
+const clientPublicPath = path.join(__dirname, frontendDir);
 app.use(express.static(clientPublicPath, {
   setHeaders: (res, filePath) => {
     if (filePath.endsWith('.html') || filePath.endsWith('.js') || filePath.endsWith('.css')) {

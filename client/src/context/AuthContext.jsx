@@ -1,80 +1,358 @@
-/**
- * Global Authentication Context for Pathfolio
- */
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import authService from '../services/authService';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { API, registerApiHandlers } from '../services/api';
+import { useToast } from './ToastContext';
+import { useTheme } from './ThemeContext';
 
 const AuthContext = createContext(null);
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+function withTimeout(promise, ms, label = 'Operation') {
+  let timerId;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => {
+      timerId = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    })
+  ]).finally(() => clearTimeout(timerId));
+}
+
+export function AuthProvider({ children }) {
+  const [currentUser, setCurrentUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [clerkStatus, setClerkStatus] = useState('loading');
+  const { showToast } = useToast();
+  const { config } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const clerkInitPromiseRef = useRef(null);
+  const currentUserRef = useRef(null);
+  const locationRef = useRef(location.pathname);
 
   useEffect(() => {
-    const initAuth = async () => {
-      try {
-        const currentUser = await authService.getCurrentUser();
-        setUser(currentUser);
-      } catch (err) {
-        setUser(null);
-      } finally {
-        setLoading(false);
+    currentUserRef.current = currentUser;
+  }, [currentUser]);
+
+  useEffect(() => {
+    locationRef.current = location.pathname;
+  }, [location.pathname]);
+
+  useEffect(() => {
+    registerApiHandlers({
+      onToast: showToast,
+      onUnauthorized: () => {
+        setCurrentUser(null);
+        navigate('/login');
+      }
+    });
+  }, [showToast, navigate]);
+
+  const getClerkAppearance = useCallback(() => {
+    const isDark = config.mode === 'dark';
+    const accent = config.accentColor || '#6366f1';
+    return {
+      variables: {
+        colorPrimary: accent,
+        colorBackground: isDark ? '#151d30' : '#ffffff',
+        colorText: isDark ? '#f8fafc' : '#0f172a',
+        colorTextSecondary: isDark ? '#94a3b8' : '#475569',
+        colorInputBackground: isDark ? '#0b0f19' : '#f8fafc',
+        colorInputText: isDark ? '#f8fafc' : '#0f172a',
+        borderRadius: '10px',
+        fontFamily: 'Inter, system-ui, sans-serif'
+      },
+      elements: {
+        card: {
+          backgroundColor: isDark ? '#151d30' : '#ffffff',
+          border: isDark ? '1px solid rgba(255,255,255,0.12)' : '1px solid #e2e8f0',
+          boxShadow: isDark ? '0 20px 40px rgba(0,0,0,0.5)' : '0 10px 30px rgba(0,0,0,0.1)'
+        },
+        headerTitle: { color: isDark ? '#f8fafc' : '#0f172a' },
+        headerSubtitle: { color: isDark ? '#94a3b8' : '#475569' },
+        socialButtonsBlockButton: {
+          backgroundColor: isDark ? '#1e2942' : '#f1f5f9',
+          border: isDark ? '1px solid rgba(255,255,255,0.15)' : '1px solid #cbd5e1',
+          color: isDark ? '#f8fafc' : '#0f172a',
+          '&:hover': { background: isDark ? '#263452' : '#e2e8f0' }
+        },
+        socialButtonsBlockButtonText: {
+          color: isDark ? '#f8fafc' : '#0f172a',
+          fontWeight: '500'
+        }
       }
     };
+  }, [config.mode, config.accentColor]);
 
-    initAuth();
-  }, []);
+  useEffect(() => {
+    let active = true;
 
-  const login = async (email, password) => {
-    const res = await authService.login(email, password);
-    setUser(res.user);
-    return res;
-  };
+    async function bootAuth() {
+      const token = API.getToken();
+      if (token) {
+        try {
+          const data = await API.request('/auth/me');
+          if (active) setCurrentUser(data.user);
+        } catch {
+          API.removeToken();
+          if (active) setCurrentUser(null);
+        }
+      }
+      if (active) setAuthReady(true);
 
-  const register = async (name, email, password) => {
-    const res = await authService.register(name, email, password);
-    setUser(res.user);
-    return res;
-  };
+      // Background Clerk initialization
+      const initClerk = async () => {
+        if (active) setClerkStatus('loading');
+        try {
+          let publishableKey = window.CLERK_PUBLISHABLE_KEY;
+          if (!publishableKey) {
+            const clerkScript = document.querySelector('script[data-clerk-publishable-key]');
+            if (clerkScript) publishableKey = clerkScript.getAttribute('data-clerk-publishable-key');
+          }
+          if (!publishableKey) {
+            try {
+              const cfg = await withTimeout(fetch('/api/config').then(r => r.json()), 5000, 'Fetch /api/config');
+              publishableKey = cfg.clerkPublishableKey;
+            } catch (e) {
+              console.warn('Could not fetch Clerk publishable key from server:', e);
+            }
+          }
 
-  const logout = () => {
-    authService.logout();
-    setUser(null);
-  };
+          if (!publishableKey) {
+            if (active) setClerkStatus('disabled');
+            return;
+          }
 
-  const refreshUser = async () => {
-    try {
-      const currentUser = await authService.getCurrentUser();
-      setUser(currentUser);
-      return currentUser;
-    } catch (e) {
-      return null;
+          const keyParts = String(publishableKey).split('_');
+          const clerkDomain = keyParts[2] ? atob(keyParts[2]).slice(0, -1) : '';
+          if (clerkDomain && !window.__internal_ClerkUICtor && !document.querySelector('script[data-pathfolio-clerk-ui]')) {
+            await withTimeout(
+              new Promise((resolve, reject) => {
+                const uiScript = document.createElement('script');
+                uiScript.src = `https://${clerkDomain}/npm/@clerk/ui@1/dist/ui.browser.js`;
+                uiScript.crossOrigin = 'anonymous';
+                uiScript.async = true;
+                uiScript.setAttribute('data-pathfolio-clerk-ui', 'true');
+                uiScript.onload = resolve;
+                uiScript.onerror = () => reject(new Error('Failed to load @clerk/ui bundle'));
+                document.head.appendChild(uiScript);
+              }),
+              10000,
+              'Load Clerk UI script'
+            );
+          }
+
+          if (!window.Clerk && !window.ClerkJS && !document.querySelector('script[data-pathfolio-clerk]')) {
+            await withTimeout(
+              new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = '/clerk-js/clerk.browser.js';
+                script.async = true;
+                script.setAttribute('data-pathfolio-clerk', 'true');
+                script.setAttribute('data-clerk-publishable-key', publishableKey);
+                script.onload = resolve;
+                script.onerror = () => reject(new Error('Failed to load local /clerk-js/clerk.browser.js'));
+                document.head.appendChild(script);
+              }),
+              8000,
+              'Load Clerk script'
+            );
+          }
+
+          const foundGlobal = await new Promise(resolve => {
+            if (window.Clerk || window.ClerkJS) return resolve(true);
+            let checks = 0;
+            const interval = setInterval(() => {
+              checks++;
+              if (window.Clerk || window.ClerkJS) {
+                clearInterval(interval);
+                resolve(true);
+              } else if (checks > 60) {
+                clearInterval(interval);
+                resolve(false);
+              }
+            }, 100);
+          });
+          if (!foundGlobal) throw new Error('Clerk script timed out before loading.');
+
+          const clerkLoadOpts = {
+            publishableKey,
+            ui: { ClerkUI: window.__internal_ClerkUICtor }
+          };
+
+          if (window.Clerk) {
+            if (!window.Clerk.loaded && typeof window.Clerk.load === 'function') {
+              await withTimeout(window.Clerk.load(clerkLoadOpts), 10000, 'Clerk.load');
+            }
+          } else if (window.ClerkJS) {
+            window.Clerk = new window.ClerkJS(publishableKey);
+            await withTimeout(window.Clerk.load(clerkLoadOpts), 10000, 'ClerkJS.load');
+          }
+
+          if (active) setClerkStatus('ready');
+
+          if (window.Clerk && window.Clerk.user && (!currentUserRef.current || !currentUserRef.current.name || !currentUserRef.current.email)) {
+            const clerkUser = window.Clerk.user;
+            const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
+            const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
+            const hydrated = {
+              id: clerkUser.id,
+              name: fullName,
+              email: primaryEmail,
+              imageUrl: clerkUser.imageUrl
+            };
+            if (active) setCurrentUser(hydrated);
+
+            if (window.Clerk.session && typeof window.Clerk.session.getToken === 'function') {
+              try {
+                const tok = await withTimeout(window.Clerk.session.getToken(), 5000, 'Clerk getToken');
+                if (tok) API.setToken(tok);
+              } catch (e) {
+                console.warn('Error fetching Clerk token after load:', e);
+              }
+            }
+
+            const p = locationRef.current;
+            if (p === '/' || p === '/login' || p === '/register') {
+              navigate('/dashboard');
+            }
+          }
+
+          if (window.Clerk && typeof window.Clerk.addListener === 'function' && !window.__pathfolioClerkListenerBound) {
+            window.__pathfolioClerkListenerBound = true;
+            window.Clerk.addListener(async ({ user, session }) => {
+              try {
+                if (user && session) {
+                  if (typeof session.getToken === 'function') {
+                    try {
+                      const tok = await withTimeout(session.getToken(), 5000, 'Clerk listener getToken');
+                      if (tok) API.setToken(tok);
+                    } catch (tokenErr) {
+                      console.warn('Clerk listener getToken error:', tokenErr);
+                    }
+                  }
+                  const fullName = user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User';
+                  setCurrentUser({
+                    id: user.id,
+                    name: fullName,
+                    email: user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '',
+                    imageUrl: user.imageUrl
+                  });
+                  const p = locationRef.current;
+                  if (p === '/' || p === '/login' || p === '/register') {
+                    navigate('/dashboard');
+                  }
+                } else if (currentUserRef.current && String(currentUserRef.current.id).startsWith('user_')) {
+                  API.removeToken();
+                  setCurrentUser(null);
+                  navigate('/');
+                }
+              } catch (listenerErr) {
+                console.error('Clerk addListener callback error:', listenerErr);
+              }
+            });
+          }
+        } catch (err) {
+          if (active) setClerkStatus('error');
+          console.warn('Clerk initialization error:', err);
+        }
+      };
+
+      clerkInitPromiseRef.current = initClerk();
     }
-  };
 
-  const value = {
-    user,
-    loading,
-    isAuthenticated: !!user,
-    login,
-    register,
-    logout,
-    refreshUser
-  };
+    bootAuth();
+    return () => { active = false; };
+  }, [navigate]);
+
+  const openSignIn = useCallback(async (btnEl) => {
+    const origHtml = btnEl ? btnEl.innerHTML : null;
+    if (btnEl && clerkStatus === 'loading') {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Loading Google...';
+    }
+    try {
+      if (clerkStatus === 'loading' && clerkInitPromiseRef.current) {
+        await clerkInitPromiseRef.current;
+      }
+      if (window.Clerk && window.Clerk.loaded && typeof window.Clerk.openSignIn === 'function') {
+        window.Clerk.openSignIn({
+          fallbackRedirectUrl: '/dashboard',
+          appearance: getClerkAppearance()
+        });
+        return;
+      }
+      showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
+    } catch (err) {
+      console.warn('Error opening Clerk sign in modal:', err);
+      showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
+    } finally {
+      if (btnEl && origHtml !== null) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origHtml;
+      }
+    }
+  }, [clerkStatus, getClerkAppearance, showToast]);
+
+  const openSignUp = useCallback(async (btnEl) => {
+    const origHtml = btnEl ? btnEl.innerHTML : null;
+    if (btnEl && clerkStatus === 'loading') {
+      btnEl.disabled = true;
+      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Loading Google...';
+    }
+    try {
+      if (clerkStatus === 'loading' && clerkInitPromiseRef.current) {
+        await clerkInitPromiseRef.current;
+      }
+      if (window.Clerk && window.Clerk.loaded && typeof window.Clerk.openSignUp === 'function') {
+        window.Clerk.openSignUp({
+          fallbackRedirectUrl: '/dashboard',
+          appearance: getClerkAppearance()
+        });
+        return;
+      }
+      showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
+    } catch (err) {
+      console.warn('Error opening Clerk sign up modal:', err);
+      showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
+    } finally {
+      if (btnEl && origHtml !== null) {
+        btnEl.disabled = false;
+        btnEl.innerHTML = origHtml;
+      }
+    }
+  }, [clerkStatus, getClerkAppearance, showToast]);
+
+  const logout = useCallback(async () => {
+    if (window.Clerk && window.Clerk.session && typeof window.Clerk.signOut === 'function') {
+      try {
+        await withTimeout(window.Clerk.signOut(), 5000, 'Clerk.signOut');
+      } catch (e) {
+        console.warn('Clerk signOut error:', e);
+      }
+    }
+    API.removeToken();
+    setCurrentUser(null);
+    showToast('Logged out successfully.');
+    navigate('/');
+  }, [navigate, showToast]);
 
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider
+      value={{
+        currentUser,
+        setCurrentUser,
+        authReady,
+        clerkStatus,
+        openSignIn,
+        openSignUp,
+        logout
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
-};
+}
 
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
-};
-
-export default AuthContext;
+export function useAuth() {
+  return useContext(AuthContext);
+}

@@ -5,7 +5,9 @@
   "main": "server/src/server.js",
   "scripts": {
     "start": "node server/src/server.js",
-    "dev": "node server/src/server.js",
+    "dev": "concurrently \"node server/src/server.js\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "postinstall": "npm --prefix client install",
     "test": "node server/src/scripts/verifyConnection.js",
     "test:planner": "node server/src/scripts/testPlanner.js",
     "test:projects": "node server/src/scripts/testProjectRecommender.js",
@@ -34,6 +36,7 @@
     "mongoose": "^8.3.1"
   },
   "devDependencies": {
+    "concurrently": "^9.1.0",
     "playwright": "^1.65.0"
   }
 }

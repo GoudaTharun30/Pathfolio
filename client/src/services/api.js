@@ -1,53 +1,102 @@
 /**
- * Centralized API Service for Pathfolio Client
- * Manages HTTP communication with the Express backend (/api)
+ * Pathfolio API Service Wrapper (ES Module)
  */
+let _toastHandler = null;
+let _unauthorizedHandler = null;
 
-const API_BASE_URL = '/api';
+export function registerApiHandlers({ onToast, onUnauthorized }) {
+  _toastHandler = onToast || null;
+  _unauthorizedHandler = onUnauthorized || null;
+}
 
-export const api = {
+export const API = {
   getToken() {
+    if (window.Clerk && window.Clerk.session) {
+      return window.__clerkToken || localStorage.getItem('pathfolio_token');
+    }
     return localStorage.getItem('pathfolio_token');
   },
 
   setToken(token) {
-    if (token) {
-      localStorage.setItem('pathfolio_token', token);
-    }
+    window.__clerkToken = token;
+    localStorage.setItem('pathfolio_token', token);
   },
 
   removeToken() {
+    window.__clerkToken = null;
     localStorage.removeItem('pathfolio_token');
   },
 
   async request(endpoint, options = {}) {
-    const token = this.getToken();
+    let token = this.getToken();
+    if (window.Clerk && window.Clerk.session && typeof window.Clerk.session.getToken === 'function') {
+      let tokenTimerId;
+      try {
+        const clerkToken = await Promise.race([
+          window.Clerk.session.getToken(),
+          new Promise((_, reject) => {
+            tokenTimerId = setTimeout(() => reject(new Error('Clerk getToken timed out')), 5000);
+          })
+        ]);
+        if (clerkToken) {
+          token = clerkToken;
+          window.__clerkToken = clerkToken;
+        }
+      } catch (e) {
+        console.warn('Could not retrieve Clerk session token, using stored token:', e);
+      } finally {
+        clearTimeout(tokenTimerId);
+      }
+    }
+
     const headers = {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...(options.headers || {})
     };
 
-    const url = endpoint.startsWith('http') ? endpoint : `${API_BASE_URL}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const controller = new AbortController();
+    const fetchTimeoutId = setTimeout(() => controller.abort(), 20000);
 
     try {
-      const res = await fetch(url, {
+      const response = await fetch('/api' + endpoint, {
         ...options,
-        headers
+        headers,
+        signal: controller.signal
       });
 
-      const data = await res.json().catch(() => ({}));
+      const data = await response.json().catch(() => ({}));
 
-      if (!res.ok) {
-        throw new Error(data.error || data.message || `Request failed with status ${res.status}`);
+      if (!response.ok) {
+        if (response.status === 401 && !endpoint.includes('/auth/')) {
+          this.removeToken();
+          if (_unauthorizedHandler) _unauthorizedHandler();
+        }
+        const err = new Error(data.error || 'API Request failed');
+        err.status = response.status;
+        throw err;
       }
 
       return data;
-    } catch (err) {
-      console.error(`API Error [${endpoint}]:`, err.message);
-      throw err;
+    } catch (error) {
+      const finalError = error && error.name === 'AbortError'
+        ? new Error('Request timed out. Please check your connection and try again.')
+        : error;
+      this.showToast(finalError.message, 'error');
+      throw finalError;
+    } finally {
+      clearTimeout(fetchTimeoutId);
+    }
+  },
+
+  showToast(message, type = 'success') {
+    if (_toastHandler) {
+      _toastHandler(message, type);
     }
   }
 };
 
-export default api;
+export default API;
