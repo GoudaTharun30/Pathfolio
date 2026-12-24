@@ -8,6 +8,9 @@ import BackgroundLayer from './components/BackgroundLayer';
 import PublicLayout from './components/PublicLayout';
 import AppLayout from './components/AppLayout';
 import PlaceholderPage from './components/PlaceholderPage';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 
 function RouteChangeEffects() {
   const { pathname } = useLocation();
@@ -33,9 +36,9 @@ export default function App() {
               <RouteChangeEffects />
               <Routes>
                 <Route element={<PublicLayout />}>
-                  <Route path="/" element={<PlaceholderPage title="Landing" />} />
-                  <Route path="/login" element={<PlaceholderPage title="Login" />} />
-                  <Route path="/register" element={<PlaceholderPage title="Register" />} />
+                  <Route path="/" element={<LandingPage />} />
+                  <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
                 </Route>
 
                 <Route element={<AppLayout />}>
