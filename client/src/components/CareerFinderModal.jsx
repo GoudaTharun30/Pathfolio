@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API } from '../services/api';
 import { useModal } from '../context/ModalContext';
+import ModernSelect from './ModernSelect';
 import PersonalizeModal from './PersonalizeModal';
 
 export default function CareerFinderModal({ branches, defaultBranch, roadmaps, profileSkills }) {
@@ -86,61 +87,107 @@ export default function CareerFinderModal({ branches, defaultBranch, roadmaps, p
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.9rem' }}>
           <div className="form-group">
             <label className="form-label">1. Your Engineering Branch</label>
-            <select id="cf-branch" className="form-control" value={branch} onChange={e => setBranch(e.target.value)}>
-              {branchList.map(b => <option key={b} value={b}>{b}</option>)}
-            </select>
+            <ModernSelect
+              id="cf-branch"
+              value={branch}
+              label="Engineering Branch"
+              options={branchList.map(b => ({ value: b, label: b }))}
+              onChange={setBranch}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">2. Primary Domain Preference</label>
-            <select id="cf-domain" className="form-control" value={domain} onChange={e => setDomain(e.target.value)}>
-              <option value="software">Pure Software / Apps / Cloud</option>
-              <option value="hardware">Hardware, Circuits, Machines or Physical Systems</option>
-              <option value="hybrid">Hybrid (Embedded, Robotics, EV, IoT)</option>
-              <option value="career-prep">Placements / GATE / Higher Studies Prep</option>
-            </select>
+            <ModernSelect
+              id="cf-domain"
+              value={domain}
+              label="Primary Domain"
+              options={[
+                { value: 'software', label: 'Pure Software / Apps / Cloud' },
+                { value: 'hardware', label: 'Hardware, Circuits, Machines or Physical Systems' },
+                { value: 'hybrid', label: 'Hybrid (Embedded, Robotics, EV, IoT)' },
+                { value: 'career-prep', label: 'Placements / GATE / Higher Studies Prep' }
+              ]}
+              onChange={setDomain}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">3. Work Environment</label>
-            <select id="cf-env" className="form-control" value={env} onChange={e => setEnv(e.target.value)}>
-              <option value="desk">Desk / Lab / Simulation</option>
-              <option value="field-work">Site / Factory / Field &amp; Plant Operations</option>
-            </select>
+            <ModernSelect
+              id="cf-env"
+              value={env}
+              label="Work Environment"
+              options={[
+                { value: 'desk', label: 'Desk / Lab / Simulation' },
+                { value: 'field-work', label: 'Site / Factory / Field & Plant Operations' }
+              ]}
+              onChange={setEnv}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">4. Math, Physics &amp; Theory Comfort</label>
-            <select id="cf-math" className="form-control" value={math} onChange={e => setMath(e.target.value)}>
-              <option value="high">High — love equations, modeling &amp; algorithms</option>
-              <option value="medium">Moderate — prefer applied engineering tools</option>
-            </select>
+            <ModernSelect
+              id="cf-math"
+              value={math}
+              label="Math & Theory"
+              options={[
+                { value: 'high', label: 'High — love equations, modeling & algorithms' },
+                { value: 'medium', label: 'Moderate — prefer applied engineering tools' }
+              ]}
+              onChange={setMath}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">5. Creative UI vs Deep Systems</label>
-            <select id="cf-style" className="form-control" value={style} onChange={e => setStyle(e.target.value)}>
-              <option value="systems">Systems, Architecture &amp; Reliability</option>
-              <option value="creative">Visual UI, CAD Design &amp; Product Craft</option>
-              <option value="data">Data, Analytics &amp; Experimentation</option>
-            </select>
+            <ModernSelect
+              id="cf-style"
+              value={style}
+              label="Work Style"
+              options={[
+                { value: 'systems', label: 'Systems, Architecture & Reliability' },
+                { value: 'creative', label: 'Visual UI, CAD Design & Product Craft' },
+                { value: 'data', label: 'Data, Analytics & Experimentation' }
+              ]}
+              onChange={setStyle}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">6. Interest in Management &amp; Planning</label>
-            <select id="cf-mgmt" className="form-control" value={mgmt} onChange={e => setMgmt(e.target.value)}>
-              <option value="no">Prefer hands-on technical building</option>
-              <option value="yes">Enjoy schedules, quality systems &amp; leadership</option>
-            </select>
+            <ModernSelect
+              id="cf-mgmt"
+              value={mgmt}
+              label="Management Interest"
+              options={[
+                { value: 'no', label: 'Prefer hands-on technical building' },
+                { value: 'yes', label: 'Enjoy schedules, quality systems & leadership' }
+              ]}
+              onChange={setMgmt}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">7. Safety-Critical / Regulated Industries?</label>
-            <select id="cf-safety" className="form-control" value={safety} onChange={e => setSafety(e.target.value)}>
-              <option value="neutral">No strong preference</option>
-              <option value="yes">Yes (Aerospace, Medical, Power, Automotive, Security)</option>
-            </select>
+            <ModernSelect
+              id="cf-safety"
+              value={safety}
+              label="Safety-Critical"
+              options={[
+                { value: 'neutral', label: 'No strong preference' },
+                { value: 'yes', label: 'Yes (Aerospace, Medical, Power, Automotive, Security)' }
+              ]}
+              onChange={setSafety}
+            />
           </div>
           <div className="form-group">
             <label className="form-label">8. Target Goal</label>
-            <select id="cf-goal" className="form-control" value={goal} onChange={e => setGoal(e.target.value)}>
-              <option value="industry">Direct Industry Job / Startup</option>
-              <option value="research">R&amp;D, MS/M.Tech or PSU Exams</option>
-            </select>
+            <ModernSelect
+              id="cf-goal"
+              value={goal}
+              label="Target Goal"
+              options={[
+                { value: 'industry', label: 'Direct Industry Job / Startup' },
+                { value: 'research', label: 'R&D, MS/M.Tech or PSU Exams' }
+              ]}
+              onChange={setGoal}
+            />
           </div>
         </div>
 

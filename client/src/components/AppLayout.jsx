@@ -17,13 +17,11 @@ const ROUTE_TITLES = [
 ];
 
 export default function AppLayout() {
-  const { currentUser, authReady, logout } = useAuth();
+  const { currentUser, authReady, isLoggingOutRef, logout } = useAuth();
   const { openCustomizeTheme } = useTheme();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
-  const clerkBtnRef = useRef(null);
-  const userBtnMountedRef = useRef(false);
 
   const meta = ROUTE_TITLES.find(r => location.pathname.startsWith(r.prefix)) || ROUTE_TITLES[0];
 
@@ -42,19 +40,6 @@ export default function AppLayout() {
     setSidebarOpen(false);
   }, [location.pathname]);
 
-  useEffect(() => {
-    const el = clerkBtnRef.current;
-    if (el && window.Clerk && window.Clerk.user && !userBtnMountedRef.current && typeof window.Clerk.mountUserButton === 'function') {
-      try {
-        el.innerHTML = '';
-        window.Clerk.mountUserButton(el);
-        userBtnMountedRef.current = true;
-      } catch (e) {
-        console.error('Failed to mount Clerk UserButton:', e);
-      }
-    }
-  }, [currentUser]);
-
   if (!authReady) {
     return (
       <div className="view-loader" role="status" aria-live="polite">
@@ -65,7 +50,7 @@ export default function AppLayout() {
   }
 
   if (!currentUser) {
-    return <Navigate to="/login" replace />;
+    return <Navigate to={isLoggingOutRef?.current ? '/' : '/login'} replace />;
   }
 
   const navItems = [
@@ -118,7 +103,6 @@ export default function AppLayout() {
             <button className="btn btn-outline btn-sm" onClick={openCustomizeTheme} title="Customize Workspace Theme">
               <i className="fa-solid fa-palette" /> Theme
             </button>
-            <div id="clerk-user-button" ref={clerkBtnRef} style={{ display: 'flex', alignItems: 'center' }} />
             <div className="user-profile-badge" onClick={() => navigate('/profile')}>
               <div className="user-avatar" id="header-user-avatar">
                 {currentUser.imageUrl

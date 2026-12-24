@@ -58,11 +58,14 @@ export default function ModernSelect({ id, value, onChange, options = [], label 
       e.preventDefault();
       if (!isOpen) setIsOpen(true);
       else setHighlightedIndex(i => Math.max(0, i - 1));
-    } else if (e.key === 'Enter' && isOpen && highlightedIndex >= 0) {
+    } else if ((e.key === 'Enter' || e.key === ' ') && isOpen && highlightedIndex >= 0) {
       e.preventDefault();
       const opt = options[highlightedIndex];
       if (opt) onChange(opt.value);
       setIsOpen(false);
+    } else if (e.key === ' ' && !isOpen) {
+      e.preventDefault();
+      setIsOpen(true);
     }
   };
 
@@ -106,7 +109,7 @@ export default function ModernSelect({ id, value, onChange, options = [], label 
       {isOpen && ReactDOM.createPortal(
         <div
           ref={contentRef}
-          className="modern-select-content is-open"
+          className="modern-select-content open"
           role="listbox"
           style={{
             position: 'fixed',

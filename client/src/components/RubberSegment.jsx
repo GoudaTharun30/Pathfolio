@@ -122,7 +122,7 @@ export default function RubberSegment({
             onKeyDown={handleKeyDown}
           >
             {item.iconClass && <i className={item.iconClass} />}
-            <span>{item.label}</span>
+            {item.label}
           </button>
         );
       })}
@@ -139,7 +139,7 @@ export default function RubberSegment({
         {items.map((item) => (
           <span key={item.value} className="rubber-segment__item rubber-segment__copy">
             {item.iconClass && <i className={item.iconClass} />}
-            <span>{item.label}</span>
+            {item.label}
           </span>
         ))}
       </div>

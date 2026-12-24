@@ -28,6 +28,12 @@ export function AuthProvider({ children }) {
   const clerkInitPromiseRef = useRef(null);
   const currentUserRef = useRef(null);
   const locationRef = useRef(location.pathname);
+  const navigateRef = useRef(navigate);
+  const isLoggingOutRef = useRef(false);
+
+  useEffect(() => {
+    navigateRef.current = navigate;
+  }, [navigate]);
 
   useEffect(() => {
     currentUserRef.current = currentUser;
@@ -41,6 +47,7 @@ export function AuthProvider({ children }) {
     registerApiHandlers({
       onToast: showToast,
       onUnauthorized: () => {
+        if (isLoggingOutRef.current) return;
         setCurrentUser(null);
         navigate('/login');
       }
@@ -190,17 +197,19 @@ export function AuthProvider({ children }) {
 
           if (active) setClerkStatus('ready');
 
-          if (window.Clerk && window.Clerk.user && (!currentUserRef.current || !currentUserRef.current.name || !currentUserRef.current.email)) {
+          if (window.Clerk && window.Clerk.user) {
             const clerkUser = window.Clerk.user;
             const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
-            const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
-            const hydrated = {
-              id: clerkUser.id,
-              name: fullName,
-              email: primaryEmail,
-              imageUrl: clerkUser.imageUrl
-            };
-            if (active) setCurrentUser(hydrated);
+            const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || primaryEmail.split('@')[0] || 'User';
+            if (active) {
+              setCurrentUser(prev => ({
+                ...(prev || {}),
+                id: clerkUser.id,
+                name: fullName,
+                email: primaryEmail || prev?.email || '',
+                imageUrl: clerkUser.imageUrl || prev?.imageUrl || ''
+              }));
+            }
 
             if (window.Clerk.session && typeof window.Clerk.session.getToken === 'function') {
               try {
@@ -212,8 +221,8 @@ export function AuthProvider({ children }) {
             }
 
             const p = locationRef.current;
-            if (p === '/' || p === '/login' || p === '/register') {
-              navigate('/dashboard');
+            if (!isLoggingOutRef.current && (p === '/' || p === '/login' || p === '/register')) {
+              navigateRef.current('/dashboard');
             }
           }
 
@@ -230,21 +239,23 @@ export function AuthProvider({ children }) {
                       console.warn('Clerk listener getToken error:', tokenErr);
                     }
                   }
-                  const fullName = user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'User';
-                  setCurrentUser({
+                  const primaryEmail = user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '';
+                  const fullName = user.fullName || `${user.firstName || ''} ${user.lastName || ''}`.trim() || primaryEmail.split('@')[0] || 'User';
+                  setCurrentUser(prev => ({
+                    ...(prev || {}),
                     id: user.id,
                     name: fullName,
-                    email: user.primaryEmailAddress ? user.primaryEmailAddress.emailAddress : '',
-                    imageUrl: user.imageUrl
-                  });
+                    email: primaryEmail || prev?.email || '',
+                    imageUrl: user.imageUrl || prev?.imageUrl || ''
+                  }));
                   const p = locationRef.current;
-                  if (p === '/' || p === '/login' || p === '/register') {
-                    navigate('/dashboard');
+                  if (!isLoggingOutRef.current && (p === '/' || p === '/login' || p === '/register')) {
+                    navigateRef.current('/dashboard');
                   }
                 } else if (currentUserRef.current && String(currentUserRef.current.id).startsWith('user_')) {
                   API.removeToken();
                   setCurrentUser(null);
-                  navigate('/');
+                  navigateRef.current('/');
                 }
               } catch (listenerErr) {
                 console.error('Clerk addListener callback error:', listenerErr);
@@ -262,7 +273,7 @@ export function AuthProvider({ children }) {
 
     bootAuth();
     return () => { active = false; };
-  }, [navigate]);
+  }, []);
 
   const authenticateWithGoogle = useCallback(async (btnEl, mode = 'signin') => {
     const origHtml = btnEl ? btnEl.innerHTML : null;
@@ -350,6 +361,7 @@ export function AuthProvider({ children }) {
   }, [navigate, showToast]);
 
   const logout = useCallback(async () => {
+    isLoggingOutRef.current = true;
     if (window.Clerk && window.Clerk.session && typeof window.Clerk.signOut === 'function') {
       try {
         await withTimeout(window.Clerk.signOut(), 5000, 'Clerk.signOut');
@@ -358,9 +370,12 @@ export function AuthProvider({ children }) {
       }
     }
     API.removeToken();
-    navigate('/', { replace: true });
-    setTimeout(() => setCurrentUser(null), 0);
     showToast('Logged out successfully.');
+    navigate('/', { replace: true });
+    setTimeout(() => {
+      setCurrentUser(null);
+      isLoggingOutRef.current = false;
+    }, 50);
   }, [navigate, showToast]);
 
   return (
@@ -369,6 +384,7 @@ export function AuthProvider({ children }) {
         currentUser,
         setCurrentUser,
         authReady,
+        isLoggingOutRef,
         clerkStatus,
         signInWithGoogle,
         signUpWithGoogle,
