@@ -11,6 +11,8 @@ import PlaceholderPage from './components/PlaceholderPage';
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import ProfilePage from './pages/ProfilePage';
 
 function RouteChangeEffects() {
   const { pathname } = useLocation();
@@ -42,8 +44,8 @@ export default function App() {
                 </Route>
 
                 <Route element={<AppLayout />}>
-                  <Route path="/dashboard" element={<PlaceholderPage title="Dashboard" />} />
-                  <Route path="/profile" element={<PlaceholderPage title="Profile" />} />
+                  <Route path="/dashboard" element={<DashboardPage />} />
+                  <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/roadmaps" element={<PlaceholderPage title="Career Roadmaps" />} />
                   <Route path="/roadmaps/:slug" element={<PlaceholderPage title="Roadmap Detail" />} />
                   <Route path="/learning" element={<PlaceholderPage title="Learning Planner" />} />
