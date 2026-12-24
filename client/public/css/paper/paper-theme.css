@@ -3,9 +3,6 @@
  * Strictly scoped under .theme-paper
  */
 
-/* Google Fonts Import for Handwritten Typographies */
-@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Gaegu:wght@400;700&family=Kalam:wght@300;400;700&family=Patrick+Hand&display=swap');
-
 /* Base Paper Theme Root Overrides */
 .theme-paper,
 [data-theme-style="paper"] {
@@ -130,6 +127,11 @@ body.theme-paper::before {
   pointer-events: none;
   z-index: 1001;
   opacity: 0.8;
+}
+
+body.theme-paper:not(.has-app-shell)::before,
+[data-theme="dark"] body.theme-paper:not(.has-app-shell)::before {
+  display: none;
 }
 
 body.theme-paper::after {

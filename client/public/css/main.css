@@ -1,5 +1,4 @@
 /* Pathfolio Main CSS - Design System Tokens & Base Styles */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 :root {
   --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -9,6 +8,7 @@
   --bg-dark: #0b0f19;
   --bg-app: #0b0f19;
   --bg-card: #151d30;
+  --modal-bg: #151d30;
   --bg-card-hover: #1e2942;
   --bg-input: rgba(15, 23, 42, 0.7);
   --border-color: rgba(255, 255, 255, 0.1);
@@ -48,6 +48,7 @@
   --bg-dark: #f8fafc;
   --bg-app: #f8fafc;
   --bg-card: #ffffff;
+  --modal-bg: #ffffff;
   --bg-card-hover: #f1f5f9;
   --bg-input: #ffffff;
   --border-color: #e2e8f0;

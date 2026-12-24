@@ -628,12 +628,33 @@
    ============================================================ */
 
 .theme-paper .modal-content {
-  background-color: var(--paper-surface);
+  background-color: var(--modal-bg, var(--paper-surface));
   border: 2.5px solid var(--paper-ink);
   border-radius: var(--paper-radius-card);
   box-shadow: var(--paper-shadow-lift);
   padding: 2.25rem;
   color: var(--paper-ink);
+}
+
+.theme-paper .topic-modal-header {
+  border-bottom: 1.5px dashed var(--paper-grid);
+}
+
+.theme-paper .topic-modal-why {
+  background: var(--paper-accent-marker);
+  border-left: 3px solid var(--paper-accent);
+  color: var(--paper-ink);
+}
+
+.theme-paper .topic-modal-meta-card,
+.theme-paper .topic-modal-resource-row {
+  background: var(--paper-surface-folded);
+  border: 1.5px solid var(--paper-ink);
+  border-radius: var(--paper-radius-sm);
+}
+
+.theme-paper .topic-modal-actions--bordered {
+  border-top: 1.5px dashed var(--paper-grid);
 }
 
 .theme-paper .customize-drawer {
@@ -975,42 +996,6 @@
   color: var(--paper-ink);
   padding: 0 1.5rem 1.25rem;
   border-top: 1.5px dashed var(--paper-grid);
-}
-
-/* ============================================================
-   12. SERPENTINE ROADMAP VISUAL ROUTE IN PAPER WORLD
-   ============================================================ */
-
-.theme-paper .route-node-card {
-  background-color: var(--paper-surface) !important;
-  border: 2.5px solid var(--paper-ink) !important;
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important;
-  box-shadow: 4px 5px 0px var(--paper-ink) !important;
-  color: var(--paper-ink) !important;
-  transition: all var(--paper-transition-normal);
-}
-
-.theme-paper .route-node-card:hover {
-  transform: translateY(-4px) scale(1.02) !important;
-  box-shadow: 6px 8px 0px var(--paper-ink) !important;
-  background-color: var(--paper-yellow) !important;
-}
-
-.theme-paper .route-node-card.completed {
-  background-color: var(--paper-green) !important;
-  border-color: var(--paper-ink) !important;
-}
-
-.theme-paper .route-node-card.current {
-  background-color: var(--paper-blue) !important;
-  border-color: var(--paper-ink) !important;
-}
-
-.theme-paper .route-node-title {
-  font-family: var(--paper-font-sketch);
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: var(--paper-ink) !important;
 }
 
 /* ============================================================

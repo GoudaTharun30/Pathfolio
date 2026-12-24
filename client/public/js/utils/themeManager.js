@@ -215,6 +215,7 @@ const themeManager = {
         t.style.setProperty('--bg-dark', '#0b0f19');
         t.style.setProperty('--bg-app', '#0b0f19');
         t.style.setProperty('--bg-card', isGlassy ? `rgba(15, 23, 42, ${alpha})` : '#151d30');
+        t.style.setProperty('--modal-bg', '#151d30');
         t.style.setProperty('--bg-card-hover', isGlassy ? `rgba(30, 41, 66, ${Math.min(alpha + 0.2, 1)})` : '#1e2942');
         t.style.setProperty('--bg-input', isGlassy ? `rgba(15, 23, 42, ${Math.max(alpha - 0.1, 0.05)})` : 'rgba(15, 23, 42, 0.7)');
         t.style.setProperty('--border-color', isGlassy ? `rgba(255, 255, 255, ${Math.max(0.12, Math.min(0.35, alpha + 0.15))})` : 'rgba(255, 255, 255, 0.15)');
@@ -229,6 +230,7 @@ const themeManager = {
         t.style.setProperty('--bg-dark', '#f8fafc');
         t.style.setProperty('--bg-app', '#f8fafc');
         t.style.setProperty('--bg-card', isGlassy ? `rgba(255, 255, 255, ${alpha})` : '#ffffff');
+        t.style.setProperty('--modal-bg', '#ffffff');
         t.style.setProperty('--bg-card-hover', isGlassy ? `rgba(241, 245, 249, ${Math.min(alpha + 0.2, 1)})` : '#f1f5f9');
         t.style.setProperty('--bg-input', isGlassy ? `rgba(255, 255, 255, ${Math.max(alpha - 0.1, 0.05)})` : '#ffffff');
         t.style.setProperty('--border-color', 'rgba(0, 0, 0, 0.12)');
@@ -291,6 +293,7 @@ const themeManager = {
           t.style.setProperty('--bg-dark', '#181A1E');
           t.style.setProperty('--bg-app', '#181A1E');
           t.style.setProperty('--bg-card', '#22262E');
+          t.style.setProperty('--modal-bg', '#22262E');
           t.style.setProperty('--bg-card-hover', '#2B303A');
           t.style.setProperty('--bg-input', '#1C2026');
           t.style.setProperty('--border-color', '#F4F1EA');
@@ -322,6 +325,7 @@ const themeManager = {
           t.style.setProperty('--bg-dark', '#F8F5EE');
           t.style.setProperty('--bg-app', '#F8F5EE');
           t.style.setProperty('--bg-card', '#FFFEFA');
+          t.style.setProperty('--modal-bg', '#FFFEFA');
           t.style.setProperty('--bg-card-hover', '#FFF9ED');
           t.style.setProperty('--bg-input', '#FFFEFA');
           t.style.setProperty('--border-color', '#171717');

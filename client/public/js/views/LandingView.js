@@ -8,6 +8,9 @@ const LandingView = {
   _triggers: [],
   _onScrollNav: null,
   _onResizePath: null,
+  _onHeroMouseMove: null,
+  _onHeroMouseLeave: null,
+  _highlightTimer: null,
   _activeJourneyStep: 0,
 
   render() {
@@ -34,10 +37,51 @@ const LandingView = {
 
         <!-- 2. HERO SECTION -->
         <section class="hero-section landing-section-layer" id="home">
-          <div class="container hero-grid">
-            <div class="hero-left">
+          <!-- Paper-only Open Sketchbook Background Layer -->
+          <div class="paper-hero-doodles" aria-hidden="true">
+            <div class="paper-coffee-ring"></div>
+            <svg class="paper-hero-svg" viewBox="0 0 1440 720" preserveAspectRatio="none">
+              <!-- Winding dashed route through the 4 cards (desktop >= 1024px) -->
+              <g class="paper-hero-route-group">
+                <path class="paper-hero-route-draw" pathLength="100"
+                      d="M 160 150 C 90 280, 95 410, 180 515 C 320 650, 540 645, 720 632 C 920 620, 1140 645, 1265 515 C 1350 420, 1355 270, 1275 150" />
+                <circle class="paper-hero-pin" cx="160" cy="150" r="6" />
+                <circle class="paper-hero-pin" cx="180" cy="515" r="6" />
+                <circle class="paper-hero-pin" cx="1265" cy="515" r="6" />
+                <circle class="paper-hero-pin" cx="1275" cy="150" r="6" />
+              </g>
+
+              <!-- Faint pencil corner doodles (desktop >= 1024px) -->
+              <g class="paper-doodle-desktop">
+                <!-- Compass -->
+                <g transform="translate(365, 68)">
+                  <circle cx="0" cy="0" r="18" />
+                  <path d="M0 -22 L4 -4 L22 0 L4 4 L0 22 L-4 4 L-22 0 L-4 -4 Z" />
+                </g>
+                <!-- Paper plane -->
+                <path d="M 1035 76 L 1085 58 L 1068 96 L 1056 81 Z M 1085 58 L 1056 81" />
+                <!-- Stars -->
+                <path d="M 420 560 L 424 570 L 434 574 L 424 578 L 420 588 L 416 578 L 406 574 L 416 570 Z" />
+                <path d="M 1020 565 L 1023 572 L 1030 575 L 1023 578 L 1020 585 L 1017 578 L 1010 575 L 1017 572 Z" />
+                <!-- Arrow toward Get Started -->
+                <path d="M 495 505 Q 545 480 595 462 M 582 456 L 597 461 L 588 474" />
+              </g>
+
+              <!-- Bottom hand-drawn mountain line + small flag (all widths) -->
+              <g class="paper-hero-mountains">
+                <path d="M 0 705 L 120 658 L 220 692 L 350 638 L 480 698 L 620 664 L 740 700 L 890 644 L 1020 696 L 1160 652 L 1300 694 L 1440 660" />
+                <path d="M 890 644 L 890 618 M 890 618 L 912 625 L 890 632" class="paper-hero-flag" />
+              </g>
+            </svg>
+            <svg class="paper-torn-edge" viewBox="0 0 1440 28" preserveAspectRatio="none">
+              <path d="M0 14 L40 6 L85 18 L130 8 L175 20 L225 7 L270 17 L320 5 L370 19 L420 9 L470 21 L520 6 L575 18 L630 8 L685 20 L740 7 L795 19 L850 6 L905 18 L960 9 L1015 21 L1070 7 L1125 18 L1180 6 L1235 19 L1290 8 L1345 20 L1400 7 L1440 15 L1440 28 L0 28 Z" />
+            </svg>
+          </div>
+
+          <div class="container hero-stage" id="hero-stage">
+            <div class="hero-center">
               <div class="hero-badge">
-                <i class="fa-solid fa-sparkles"></i> Connected Career Ecosystem
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Connected Career Ecosystem
               </div>
               <h1 class="hero-title">
                 <span class="hero-line-wrap"><span class="hero-line">Build Your Career.</span></span>
@@ -56,30 +100,124 @@ const LandingView = {
               </div>
             </div>
 
-            <div class="hero-preview-wrap">
-              <div class="hero-preview-card" id="hero-preview-card">
-                <div class="hero-preview-top">
-                  <span class="hero-preview-label">Example Dashboard Preview</span>
-                  <span class="hero-preview-pill">Full Stack Track</span>
-                </div>
-                <div class="preview-progress-box">
-                  <div class="preview-progress-head">
-                    <span>Roadmap Progress</span>
-                    <span id="hero-preview-pct">68%</span>
+            <div class="hero-cards-layer">
+              <!-- Top Left: Career Roadmaps -->
+              <div class="hero-card-slot hero-card-slot--tl">
+                <div class="hero-card-entrance" data-side="left">
+                  <div class="hero-card-parallax" data-depth="10" data-drift-x="-40" data-drift-y="-20">
+                    <div class="hero-card-float hero-card-float--1">
+                      <button type="button" class="hero-float-card hero-float-card--tl" onclick="LandingView.focusFeatureCard('roadmaps')">
+                        <span class="hf-tape" aria-hidden="true"></span>
+                        <div class="hf-head">
+                          <span class="hf-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+                          <div class="hf-titles">
+                            <span class="hf-title">Career Roadmaps</span>
+                            <span class="hf-context">Full Stack track, level by level</span>
+                          </div>
+                        </div>
+                        <div class="hf-visual">
+                          <div class="hf-progress-row">
+                            <div class="hf-progress-track">
+                              <div class="hf-progress-fill" id="hero-preview-fill" style="width: 68%;"></div>
+                            </div>
+                            <span class="hf-progress-pct">68%</span>
+                          </div>
+                          <div class="hf-skill-dots" aria-hidden="true">
+                            <span class="hf-dot is-done"><i class="fa-solid fa-check"></i></span>
+                            <span class="hf-dot is-done"><i class="fa-solid fa-check"></i></span>
+                            <span class="hf-dot"></span>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
                   </div>
-                  <div class="preview-progress-track">
-                    <div class="preview-progress-fill" id="hero-preview-fill"></div>
+                </div>
+              </div>
+
+              <!-- Top Right: Learning Planner -->
+              <div class="hero-card-slot hero-card-slot--tr">
+                <div class="hero-card-entrance" data-side="right">
+                  <div class="hero-card-parallax" data-depth="12" data-drift-x="40" data-drift-y="-20">
+                    <div class="hero-card-float hero-card-float--2">
+                      <button type="button" class="hero-float-card hero-float-card--tr" onclick="LandingView.focusFeatureCard('planner')">
+                        <span class="hf-tape" aria-hidden="true"></span>
+                        <div class="hf-head">
+                          <span class="hf-icon"><i class="fa-solid fa-list-check"></i></span>
+                          <div class="hf-titles">
+                            <span class="hf-title">Learning Planner</span>
+                            <span class="hf-context">Week 4: Build JWT Auth Service</span>
+                          </div>
+                        </div>
+                        <div class="hf-visual">
+                          <div class="hf-task-list">
+                            <div class="hf-task-row is-done"><i class="fa-solid fa-circle-check"></i><span>Token middleware</span></div>
+                            <div class="hf-task-row is-done"><i class="fa-solid fa-circle-check"></i><span>Refresh rotation</span></div>
+                            <div class="hf-task-row"><i class="fa-regular fa-circle"></i><span>Role guard tests</span></div>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
                   </div>
                 </div>
-                <div class="preview-skills-row">
-                  <span class="preview-skill-chip"><i class="fa-solid fa-check"></i> React</span>
-                  <span class="preview-skill-chip"><i class="fa-solid fa-check"></i> Node.js</span>
-                  <span class="preview-skill-chip"><i class="fa-solid fa-check"></i> MongoDB</span>
-                  <span class="preview-skill-chip"><i class="fa-solid fa-check"></i> REST APIs</span>
+              </div>
+
+              <!-- Bottom Left: Resume Builder -->
+              <div class="hero-card-slot hero-card-slot--bl">
+                <div class="hero-card-entrance" data-side="left">
+                  <div class="hero-card-parallax" data-depth="9" data-drift-x="-40" data-drift-y="20">
+                    <div class="hero-card-float hero-card-float--3">
+                      <button type="button" class="hero-float-card hero-float-card--bl" onclick="LandingView.focusFeatureCard('resume')">
+                        <span class="hf-tape" aria-hidden="true"></span>
+                        <div class="hf-head">
+                          <span class="hf-icon"><i class="fa-solid fa-file-invoice"></i></span>
+                          <div class="hf-titles">
+                            <span class="hf-title">Resume Builder</span>
+                            <span class="hf-context">ATS-ready, from your profile and projects</span>
+                          </div>
+                        </div>
+                        <div class="hf-visual">
+                          <div class="hf-mini-resume">
+                            <div class="hf-resume-top">
+                              <span class="hf-line-bar hf-line-bar--title"></span>
+                              <span class="hf-ats-tag">ATS</span>
+                            </div>
+                            <span class="hf-line-bar"></span>
+                            <span class="hf-line-bar hf-line-bar--short"></span>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
                 </div>
-                <div class="preview-next-list">
-                  <div class="preview-next-item"><i class="fa-solid fa-circle-check"></i><span>Week 4: Build JWT Auth Service</span></div>
-                  <div class="preview-next-item"><i class="fa-regular fa-circle"></i><span>Next: Deploy Portfolio Project to Cloud</span></div>
+              </div>
+
+              <!-- Bottom Right: Portfolio Builder -->
+              <div class="hero-card-slot hero-card-slot--br">
+                <div class="hero-card-entrance" data-side="right">
+                  <div class="hero-card-parallax" data-depth="11" data-drift-x="40" data-drift-y="20">
+                    <div class="hero-card-float hero-card-float--4">
+                      <button type="button" class="hero-float-card hero-float-card--br" onclick="LandingView.focusFeatureCard('portfolio')">
+                        <span class="hf-tape" aria-hidden="true"></span>
+                        <div class="hf-head">
+                          <span class="hf-icon"><i class="fa-solid fa-laptop-code"></i></span>
+                          <div class="hf-titles">
+                            <span class="hf-title">Portfolio Builder</span>
+                            <span class="hf-context">Pick a template or describe your design</span>
+                          </div>
+                        </div>
+                        <div class="hf-visual">
+                          <div class="hf-mini-browser">
+                            <div class="hf-browser-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                            <div class="hf-browser-tiles">
+                              <span class="hf-tile"></span>
+                              <span class="hf-tile"></span>
+                              <span class="hf-tile"></span>
+                            </div>
+                          </div>
+                        </div>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -91,7 +229,7 @@ const LandingView = {
           <div class="container">
             <div class="section-header lp-reveal">
               <h2>One Connected Career Path</h2>
-              <p class="section-subtitle">Pick a roadmap, plan it week by week, build recommended projects, and turn them into a resume and portfolio.</p>
+              <p class="section-subtitle">Create your profile, pick a roadmap, plan it week by week, build recommended projects, and turn them into a resume and portfolio.</p>
             </div>
 
             <div class="journey-pin-grid" id="journey-pin-grid">
@@ -99,7 +237,7 @@ const LandingView = {
                 <div class="journey-step-card is-active" data-step="0" onclick="LandingView.setJourneyStep(0)">
                   <div class="journey-step-kicker">01 • Roadmap</div>
                   <h3>Pick Your Career Roadmap</h3>
-                  <p>Structured skill nodes light up as you master each level.</p>
+                  <p>Structured skill nodes light up as you master each level and prepare for interviews.</p>
                 </div>
                 <div class="journey-step-card" data-step="1" onclick="LandingView.setJourneyStep(1)">
                   <div class="journey-step-kicker">02 • Planner</div>
@@ -177,32 +315,32 @@ const LandingView = {
               <p class="section-subtitle">A unified platform replacing fragmented tools for resume building, roadmaps, project recommendations, and career planning.</p>
             </div>
             <div class="bento-grid">
-              <div class="feature-card bento-wide lp-bento-card">
+              <div class="feature-card bento-wide lp-bento-card" id="feature-card-roadmaps">
                 <div class="feature-icon"><i class="fa-solid fa-map-location-dot"></i></div>
                 <h3>Career Roadmaps</h3>
                 <p>Explore structured learning levels for Full Stack, Backend, Data, Cloud/DevOps, and Cybersecurity tailored to your skills and background.</p>
               </div>
-              <div class="feature-card lp-bento-card">
+              <div class="feature-card lp-bento-card" id="feature-card-planner">
                 <div class="feature-icon"><i class="fa-solid fa-list-check"></i></div>
                 <h3>Learning Planner</h3>
                 <p>Turn career roadmaps into actionable week-by-week todo tasks, set deadlines, track completion %, and prepare for interviews.</p>
               </div>
-              <div class="feature-card lp-bento-card">
+              <div class="feature-card lp-bento-card" id="feature-card-projects">
                 <div class="feature-icon"><i class="fa-solid fa-rocket"></i></div>
                 <h3>Project Recommendations</h3>
                 <p>Get skill-matched project specifications designed to expand your capabilities and automatically feature on your profile upon completion.</p>
               </div>
-              <div class="feature-card lp-bento-card">
+              <div class="feature-card lp-bento-card" id="feature-card-resume">
                 <div class="feature-icon"><i class="fa-solid fa-file-invoice"></i></div>
                 <h3>Resume Builder</h3>
                 <p>Generate clean, ATS-optimized software developer resumes powered by your profile data and customizable AI layout styles.</p>
               </div>
-              <div class="feature-card lp-bento-card">
+              <div class="feature-card lp-bento-card" id="feature-card-portfolio">
                 <div class="feature-icon"><i class="fa-solid fa-laptop-code"></i></div>
                 <h3>Portfolio Builder</h3>
                 <p>Select modern portfolio templates or describe your custom design in natural language for AI-driven safe configuration rendering.</p>
               </div>
-              <div class="feature-card bento-wide lp-bento-card">
+              <div class="feature-card bento-wide lp-bento-card" id="feature-card-ai">
                 <div class="feature-icon"><i class="fa-solid fa-robot"></i></div>
                 <h3>AI Career Assistant</h3>
                 <p>Chat with a floating AI mentor aware of your active roadmap, completed skills, and learning goals for personalized career advice.</p>
@@ -211,35 +349,7 @@ const LandingView = {
           </div>
         </section>
 
-        <!-- 6. HOW IT WORKS — ZIG-ZAG TIMELINE -->
-        <section class="how-it-works-section landing-section-layer" id="how-it-works">
-          <div class="container">
-            <div class="section-header lp-reveal">
-              <h2>How Pathfolio Works</h2>
-              <p class="section-subtitle">Your step-by-step path from learning basics to landing your dream tech role.</p>
-            </div>
-            <div class="zigzag-timeline">
-              ${[
-                ['01', 'Create Profile', 'Add your background, branch, and current skills so every recommendation starts from where you are.'],
-                ['02', 'Choose Career Path', 'Pick an engineering roadmap aligned with your target software role.'],
-                ['03', 'Follow Roadmap', 'Work through structured milestones with weekly study plans and progress tracking.'],
-                ['04', 'Build Projects', 'Complete real-world project briefs matched to your current roadmap stage.'],
-                ['05', 'Create Resume & Portfolio', 'Turn verified skills and completed projects into an ATS resume and live portfolio.'],
-                ['06', 'Prepare for Interviews', 'Use AI-guided interview prep tied directly to your roadmap and project work.']
-              ].map(([num, title, desc]) => `
-                <div class="zigzag-item lp-zigzag-item">
-                  <div class="zigzag-card">
-                    <h4>${title}</h4>
-                    <p>${desc}</p>
-                  </div>
-                  <div class="zigzag-num-badge">${num}</div>
-                </div>
-              `).join('')}
-            </div>
-          </div>
-        </section>
-
-        <!-- 7. FAQ SECTION -->
+        <!-- 6. FAQ SECTION -->
         <section class="faq-section landing-section-layer" id="faq">
           <div class="container">
             <div class="section-header lp-reveal">
@@ -321,7 +431,7 @@ const LandingView = {
                 <h5>Platform</h5>
                 <ul class="footer-links">
                   <li><a href="/#features" onclick="event.preventDefault(); app.scrollToSection('features');">Features</a></li>
-                  <li><a href="/#how-it-works" onclick="event.preventDefault(); app.scrollToSection('how-it-works');">How It Works</a></li>
+                  <li><a href="/#connected-journey" onclick="event.preventDefault(); app.scrollToSection('connected-journey');">How It Works</a></li>
                   <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">FAQ</a></li>
                 </ul>
               </div>
@@ -332,14 +442,6 @@ const LandingView = {
                   <li><a href="/register" onclick="event.preventDefault(); app.openSignUp();">Sign Up</a></li>
                 </ul>
               </div>
-              <div class="footer-col">
-                <h5>Legal</h5>
-                <ul class="footer-links">
-                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">Privacy Policy</a></li>
-                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">Terms of Service</a></li>
-                  <li><a href="/#faq" onclick="event.preventDefault(); app.scrollToSection('faq');">Contact Us</a></li>
-                </ul>
-              </div>
             </div>
             <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; text-align: center; font-size: 0.9rem; color: var(--lp-muted);">
               &copy; ${new Date().getFullYear()} Pathfolio. All rights reserved. Built for developers.
@@ -348,6 +450,19 @@ const LandingView = {
         </footer>
       </div>
     `;
+  },
+
+  focusFeatureCard(key) {
+    const card = document.getElementById(`feature-card-${key}`);
+    if (!card) return;
+    card.scrollIntoView({ behavior: this.getMotionMode() === 'off' ? 'auto' : 'smooth', block: 'center' });
+    document.querySelectorAll('.feature-card.is-highlighted').forEach(el => el.classList.remove('is-highlighted'));
+    card.classList.add('is-highlighted');
+    if (this._highlightTimer) clearTimeout(this._highlightTimer);
+    this._highlightTimer = setTimeout(() => {
+      card.classList.remove('is-highlighted');
+      this._highlightTimer = null;
+    }, 1800);
   },
 
   setJourneyStep(stepIdx) {
@@ -436,6 +551,10 @@ const LandingView = {
     this._onScrollNav();
 
     const mode = this.getMotionMode();
+    const landingRoot = document.getElementById('landing-root');
+    if (landingRoot) {
+      landingRoot.classList.toggle('lp-motion-off', mode === 'off');
+    }
     const totalLen = this.buildContinuousPath();
     const drawPath = document.getElementById('landing-path-draw');
 
@@ -444,7 +563,6 @@ const LandingView = {
         drawPath.style.strokeDasharray = 'none';
         drawPath.style.strokeDashoffset = '0';
       }
-      document.querySelectorAll('.lp-zigzag-item').forEach(el => el.classList.add('is-filled'));
       return;
     }
 
@@ -452,15 +570,35 @@ const LandingView = {
     const gsap = window.gsap;
     const ScrollTrigger = window.ScrollTrigger;
 
-    // 1. Headline line-by-line rise (plays once, 0.6s ease-out)
-    gsap.from('.hero-line', {
+    // 1. Headline line-by-line rise, then cards fly in from their side, staggered
+    const heroTl = gsap.timeline();
+    heroTl.from('.hero-line', {
       y: 28,
       opacity: 0,
-      duration: 0.6,
+      duration: 0.55,
       ease: 'power2.out',
-      stagger: 0.12,
+      stagger: 0.1,
       clearProps: 'transform,opacity'
     });
+    heroTl.from('.hero-card-entrance', {
+      x: (i, el) => (el.dataset.side === 'right' ? 36 : -36),
+      y: 14,
+      opacity: 0,
+      duration: 0.55,
+      ease: 'power2.out',
+      stagger: 0.08,
+      clearProps: 'transform,opacity'
+    }, '-=0.25');
+
+    // Progress bar animates to its full labelled value (68%) on load
+    const previewFill = document.getElementById('hero-preview-fill');
+    if (previewFill) {
+      gsap.fromTo(
+        previewFill,
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.85, ease: 'power2.out', delay: 0.35, clearProps: 'transform' }
+      );
+    }
 
     // 2. Section headers & Final CTA reveal
     document.querySelectorAll('.lp-reveal').forEach((el) => {
@@ -495,17 +633,6 @@ const LandingView = {
     });
     if (bentoTween.scrollTrigger) this._triggers.push(bentoTween.scrollTrigger);
 
-    // 4. Zig-zag timeline steps fill on enter
-    document.querySelectorAll('.lp-zigzag-item').forEach((el) => {
-      const st = ScrollTrigger.create({
-        trigger: el,
-        start: 'top 78%',
-        once: true,
-        onEnter: () => el.classList.add('is-filled')
-      });
-      this._triggers.push(st);
-    });
-
     if (mode === 'subtle') {
       if (drawPath && totalLen) {
         drawPath.style.strokeDasharray = 'none';
@@ -514,7 +641,7 @@ const LandingView = {
       return;
     }
 
-    // --- SMOOTH MODE ONLY: Lenis + Scrubbed Hero + Pinned Connected Journey + Path Draw ---
+    // --- SMOOTH MODE ONLY: Lenis + Pointer Parallax + Scroll Drift + Pinned Connected Journey + Path Draw ---
     if (window.Lenis) {
       this._lenis = new window.Lenis({
         duration: 1.05,
@@ -562,39 +689,53 @@ const LandingView = {
       if (pathTween.scrollTrigger) this._triggers.push(pathTween.scrollTrigger);
     }
 
-    // Hero preview flatten + progress fill
-    const previewCard = document.getElementById('hero-preview-card');
-    const previewFill = document.getElementById('hero-preview-fill');
-    if (previewCard && window.innerWidth > 960) {
-      const heroTween = gsap.to(previewCard, {
-        rotateX: 0,
-        rotateY: 0,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#home',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 0.4
-        }
-      });
-      if (heroTween.scrollTrigger) this._triggers.push(heroTween.scrollTrigger);
-    }
-    if (previewFill) {
-      const fillTween = gsap.fromTo(
-        previewFill,
-        { scaleX: 0.45 },
-        {
-          scaleX: 1,
+    // Smooth mode: mouse-only gentle pointer parallax (max 12px) + scroll drift apart
+    const heroStage = document.getElementById('hero-stage');
+    const parallaxEls = Array.from(document.querySelectorAll('.hero-card-parallax'));
+    if (heroStage && parallaxEls.length && window.innerWidth >= 1024) {
+      const canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      if (canHover) {
+        this._onHeroMouseMove = (e) => {
+          const rect = heroStage.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          parallaxEls.forEach((el) => {
+            const depth = Math.min(12, Number(el.dataset.depth) || 10);
+            gsap.to(el, {
+              x: Math.max(-12, Math.min(12, nx * depth)),
+              y: Math.max(-12, Math.min(12, ny * depth)),
+              duration: 0.45,
+              ease: 'power2.out',
+              overwrite: 'auto'
+            });
+          });
+        };
+        this._onHeroMouseLeave = () => {
+          parallaxEls.forEach((el) => {
+            gsap.to(el, { x: 0, y: 0, duration: 0.5, ease: 'power2.out', overwrite: 'auto' });
+          });
+        };
+        heroStage.addEventListener('mousemove', this._onHeroMouseMove);
+        heroStage.addEventListener('mouseleave', this._onHeroMouseLeave);
+      }
+
+      parallaxEls.forEach((el) => {
+        const driftX = Number(el.dataset.driftX) || 0;
+        const driftY = Number(el.dataset.driftY) || 0;
+        const driftTween = gsap.to(el.closest('.hero-card-slot'), {
+          x: driftX,
+          y: driftY,
+          opacity: 0.35,
           ease: 'none',
           scrollTrigger: {
             trigger: '#home',
             start: 'top top',
-            end: 'bottom center',
+            end: 'bottom top',
             scrub: 0.4
           }
-        }
-      );
-      if (fillTween.scrollTrigger) this._triggers.push(fillTween.scrollTrigger);
+        });
+        if (driftTween.scrollTrigger) this._triggers.push(driftTween.scrollTrigger);
+      });
     }
 
     // Pinned Connected Journey on desktop (> 960px)
@@ -633,6 +774,19 @@ const LandingView = {
   },
 
   destroy() {
+    if (this._highlightTimer) {
+      clearTimeout(this._highlightTimer);
+      this._highlightTimer = null;
+    }
+    const heroStage = document.getElementById('hero-stage');
+    if (heroStage && this._onHeroMouseMove) {
+      heroStage.removeEventListener('mousemove', this._onHeroMouseMove);
+    }
+    if (heroStage && this._onHeroMouseLeave) {
+      heroStage.removeEventListener('mouseleave', this._onHeroMouseLeave);
+    }
+    this._onHeroMouseMove = null;
+    this._onHeroMouseLeave = null;
     if (this._onVisibilityChange) {
       document.removeEventListener('visibilitychange', this._onVisibilityChange);
       this._onVisibilityChange = null;

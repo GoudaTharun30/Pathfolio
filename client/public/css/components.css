@@ -130,7 +130,6 @@
 [data-bg-active="true"] .next-step-item,
 [data-bg-active="true"] .welcome-banner,
 [data-bg-active="true"] .quick-actions-grid .btn,
-[data-bg-active="true"] .modal-content,
 [data-card-style="glass"] .card,
 [data-card-style="transparent"] .card,
 [data-card-style="transparent"] .sidebar,
@@ -138,8 +137,7 @@
 [data-card-style="transparent"] .metric-card,
 [data-card-style="transparent"] .next-step-item,
 [data-card-style="transparent"] .welcome-banner,
-[data-card-style="transparent"] .quick-actions-grid .btn,
-[data-card-style="transparent"] .modal-content {
+[data-card-style="transparent"] .quick-actions-grid .btn {
   background-color: var(--bg-card) !important;
   backdrop-filter: blur(16px) saturate(180%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
@@ -288,7 +286,8 @@ select.form-control option:checked {
 }
 
 .modal-content {
-  background: var(--bg-card);
+  background: var(--modal-bg, var(--bg-card));
+  color: var(--text-main);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   width: 90%;
@@ -297,7 +296,147 @@ select.form-control option:checked {
   overflow-y: auto;
   padding: 2rem;
   box-shadow: var(--shadow-lg);
-  backdrop-filter: var(--card-backdrop);
+}
+
+/* Topic & Interview Modal Classes */
+.topic-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.85rem;
+}
+
+.topic-modal-badge-top {
+  margin-bottom: 0.35rem;
+  display: inline-block;
+}
+
+.topic-modal-body {
+  margin-bottom: 1.25rem;
+}
+
+.topic-modal-desc {
+  font-size: 0.95rem;
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
+}
+
+.topic-modal-why {
+  background: var(--primary-light);
+  border-left: 3px solid var(--primary);
+  padding: 0.7rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+}
+
+.topic-modal-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.topic-modal-meta-card {
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.75rem;
+}
+
+.topic-modal-meta-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.2rem;
+}
+
+.topic-modal-meta-val {
+  font-size: 0.98rem;
+  color: var(--text-main);
+}
+
+.topic-modal-meta-val--primary { color: var(--primary); }
+.topic-modal-meta-val--success { color: var(--success); }
+
+.topic-modal-section {
+  margin-bottom: 1rem;
+}
+
+.topic-modal-section-label {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.topic-modal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.topic-modal-prereq-chip {
+  cursor: pointer;
+  border: none;
+}
+
+.topic-modal-heading {
+  color: var(--text-main);
+  margin-bottom: 0.45rem;
+}
+
+.topic-modal-list {
+  padding-left: 1.25rem;
+  font-size: 0.92rem;
+  color: var(--text-main);
+  margin-bottom: 1rem;
+}
+
+.topic-modal-list li {
+  margin-bottom: 0.35rem;
+}
+
+.topic-modal-resources {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1rem;
+}
+
+.topic-modal-resource-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  padding: 0.55rem 0.8rem;
+  border-radius: var(--radius-sm);
+  gap: 0.5rem;
+}
+
+.topic-modal-resource-title {
+  font-size: 0.88rem;
+  color: var(--text-main);
+}
+
+.topic-modal-resource-type {
+  margin-left: 0.4rem;
+  font-size: 0.68rem;
+}
+
+.topic-modal-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.topic-modal-actions--bordered {
+  border-top: 1px solid var(--border-color);
+  padding-top: 1rem;
 }
 
 /* Tabs */

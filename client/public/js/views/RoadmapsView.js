@@ -609,7 +609,7 @@ const RoadmapsView = {
     const token = localStorage.getItem('pathfolio_token') || localStorage.getItem('token');
     if (token && top3.length) {
       const aiBox = document.getElementById('cf-ai-insight');
-      aiBox.innerHTML = '<i class="fa-solid fa-sparkles"></i> Fetching counsellor note...';
+      aiBox.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Fetching counsellor note...';
       try {
         const prompt = `A ${branch} engineering student interested in ${domain} (${style}, ${env} environment, goal: ${goal}) matched with ${top3.map(x => x.title).join(', ')}. Give a concise 2-sentence career counsellor tip.`;
         const aiRes = await API.request('/ai/chat', {
