@@ -3,13 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function LandingPage() {
-  const { openSignUp } = useAuth();
   const { config } = useTheme();
   const navigate = useNavigate();
 
@@ -439,7 +437,7 @@ export default function LandingPage() {
               Create your resume and portfolio, discover the right career path, plan your learning, build meaningful projects, and get AI-powered career guidance — all in one personal career sketchbook.
             </p>
             <div className="hero-ctas">
-              <button className="btn btn-primary btn-lg btn-marker-blue" onClick={() => openSignUp()}>
+              <button className="btn btn-primary btn-lg btn-marker-blue" onClick={() => navigate('/register')}>
                 <i className="fa-solid fa-rocket" /> Get Started
               </button>
               <button className="btn btn-secondary btn-lg" onClick={() => scrollToSection('features')}>
@@ -724,7 +722,7 @@ export default function LandingPage() {
         <div className="container">
           <div className="final-cta-card lp-reveal">
             <h2>Your path starts with one step.</h2>
-            <button type="button" id="final-cta-btn" ref={finalCtaBtnRef} className="btn btn-primary btn-lg btn-marker-blue" onClick={() => openSignUp()}>
+            <button type="button" id="final-cta-btn" ref={finalCtaBtnRef} className="btn btn-primary btn-lg btn-marker-blue" onClick={() => navigate('/register')}>
               <i className="fa-solid fa-rocket" /> Get Started
             </button>
           </div>

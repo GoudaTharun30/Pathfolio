@@ -236,14 +236,16 @@
   font-size: 0.7rem;
   padding: 0.12rem 0.45rem;
   border-radius: 4px;
-  background: rgba(148, 163, 184, 0.16);
-  color: var(--text-muted);
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
   font-weight: 500;
 }
 
 .rb-mini-badge.ats {
-  background: rgba(16, 185, 129, 0.16);
-  color: #10b981;
+  background: var(--success-light, rgba(16, 185, 129, 0.16));
+  border-color: var(--success, #10b981);
+  color: var(--success, #10b981);
 }
 
 /* Split Workspace: Left Editor + Right Live Preview */
@@ -438,7 +440,7 @@
 
 /* Live A4 Preview Pane */
 .rb-preview-panel {
-  background: #0b1120;
+  background: var(--bg-card);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   display: flex;
@@ -453,7 +455,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.85rem 1.15rem;
-  background: var(--bg-card);
+  background: var(--modal-bg, var(--bg-card));
+  color: var(--text-main);
   border-bottom: 1px solid var(--border-color);
 }
 
@@ -462,6 +465,7 @@
   align-items: center;
   gap: 0.25rem;
   background: var(--bg-input);
+  border: 1px solid var(--border-color);
   padding: 0.2rem;
   border-radius: 6px;
 }
@@ -469,7 +473,7 @@
 .rb-zoom-btn {
   border: none;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-main);
   padding: 0.28rem 0.55rem;
   font-size: 0.78rem;
   font-weight: 600;

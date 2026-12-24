@@ -365,7 +365,7 @@ export default function ResumeBuilderPage() {
         <div className="rb-gallery-header-row">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', flexWrap: 'wrap' }}>
             <strong style={{ fontSize: '1rem', color: 'var(--text-main)' }}>Resume Templates (18)</strong>
-            <span className="rb-mini-badge">Selected: {activeMeta.name}</span>
+            <span className="rb-mini-badge">Selected: {activeMeta.styleTag}</span>
           </div>
           <button
             type="button"
@@ -444,14 +444,12 @@ export default function ResumeBuilderPage() {
                     </div>
                     <div className="rb-card-meta">
                       <div className="rb-card-title-row">
-                        <span className="rb-card-name">{tpl.name}</span>
+                        <span className="rb-card-name">{tpl.styleTag}</span>
                         <span className="rb-mini-badge">{tpl.columns === 1 ? '1-Col' : '2-Col'}</span>
                       </div>
                       <div className="rb-card-badges">
-                        {tpl.atsSafe ? (
+                        {tpl.atsSafe && (
                           <span className="rb-mini-badge ats"><i className="fa-solid fa-shield-check" /> ATS-Safe</span>
-                        ) : (
-                          <span className="rb-mini-badge">{tpl.styleTag}</span>
                         )}
                       </div>
                     </div>
@@ -749,7 +747,7 @@ export default function ResumeBuilderPage() {
           <div className="rb-preview-toolbar">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
               <strong style={{ color: 'var(--text-main)', fontSize: '0.98rem' }}>Live A4 Preview</strong>
-              <span className="rb-mini-badge" id="rb-active-tpl-badge">{activeMeta.name} · {activeMeta.columns === 1 ? '1-Col' : '2-Col'}</span>
+              <span className="rb-mini-badge" id="rb-active-tpl-badge">{activeMeta.styleTag} · {activeMeta.columns === 1 ? '1-Col' : '2-Col'}</span>
               {activeMeta.atsSafe && <span className="rb-mini-badge ats" id="rb-active-ats-badge">ATS-Safe</span>}
             </div>
             <div className="rb-zoom-controls">

@@ -355,7 +355,7 @@ function ProjectDetailModal({ projectSlug, initialProject, currentUser, onUpdate
 }
 
 export default function ProjectsPage() {
-  const { currentUser, openSignIn } = useAuth();
+  const { currentUser } = useAuth();
   const { openModal } = useModal();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -434,7 +434,7 @@ export default function ProjectsPage() {
         currentUser={currentUser}
         onUpdated={() => selectedRoadmap && fetchRecommendedForRoadmap(selectedRoadmap.slug)}
         onNavigateRoadmap={(rSlug) => navigate(`/roadmaps/${encodeURIComponent(rSlug)}`)}
-        onOpenSignIn={openSignIn}
+        onOpenSignIn={() => navigate('/login')}
       />
     );
   };

@@ -249,7 +249,7 @@ export const ResumeTemplateRegistry = {
       if (category === 'two-column' && tpl.columns !== 2) return false;
       if (category === 'ats-safe' && !tpl.atsSafe) return false;
       if (query) {
-        const hay = `${tpl.name} ${tpl.styleTag} ${tpl.description}`.toLowerCase();
+        const hay = `${tpl.styleTag} ${tpl.description}`.toLowerCase();
         if (!hay.includes(query)) return false;
       }
       return true;

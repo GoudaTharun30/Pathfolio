@@ -1,15 +1,17 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const BASE_URL = process.env.TEST_URL || 'http://127.0.0.1:5000';
-const SCREENSHOT_DIR = path.join(__dirname, '../test-results/screenshots');
+const SCREENSHOT_DIR = path.join(os.tmpdir(), 'pathfolio-test-results', 'paper-visuals');
 
 async function verify() {
   console.log('🚀 Launching Playwright visual verification of Pathfolio Paper World...');
   if (!fs.existsSync(SCREENSHOT_DIR)) {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   }
+  console.log(`Screenshots saved to: ${SCREENSHOT_DIR}`);
 
   const browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });

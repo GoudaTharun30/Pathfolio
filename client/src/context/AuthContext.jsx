@@ -264,26 +264,30 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, [navigate]);
 
-  const openSignIn = useCallback(async (btnEl) => {
+  const authenticateWithGoogle = useCallback(async (btnEl, mode = 'signin') => {
     const origHtml = btnEl ? btnEl.innerHTML : null;
-    if (btnEl && clerkStatus === 'loading') {
+    if (btnEl) {
       btnEl.disabled = true;
       btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Loading Google...';
     }
     try {
-      if (clerkStatus === 'loading' && clerkInitPromiseRef.current) {
+      if (clerkInitPromiseRef.current) {
         await clerkInitPromiseRef.current;
       }
-      if (window.Clerk && window.Clerk.loaded && typeof window.Clerk.openSignIn === 'function') {
-        window.Clerk.openSignIn({
-          fallbackRedirectUrl: '/dashboard',
-          appearance: getClerkAppearance()
+      const resource = window.Clerk && window.Clerk.loaded && window.Clerk.client
+        ? (mode === 'signup' ? window.Clerk.client.signUp : window.Clerk.client.signIn)
+        : null;
+      if (resource && typeof resource.authenticateWithRedirect === 'function') {
+        await resource.authenticateWithRedirect({
+          strategy: 'oauth_google',
+          redirectUrl: `${window.location.origin}/sso-callback`,
+          redirectUrlComplete: '/dashboard'
         });
         return;
       }
       showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
     } catch (err) {
-      console.warn('Error opening Clerk sign in modal:', err);
+      console.warn('Error starting Google OAuth redirect:', err);
       showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
     } finally {
       if (btnEl && origHtml !== null) {
@@ -291,36 +295,59 @@ export function AuthProvider({ children }) {
         btnEl.innerHTML = origHtml;
       }
     }
-  }, [clerkStatus, getClerkAppearance, showToast]);
+  }, [showToast]);
 
-  const openSignUp = useCallback(async (btnEl) => {
-    const origHtml = btnEl ? btnEl.innerHTML : null;
-    if (btnEl && clerkStatus === 'loading') {
-      btnEl.disabled = true;
-      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Loading Google...';
-    }
+  const signInWithGoogle = useCallback((btnEl) => authenticateWithGoogle(btnEl, 'signin'), [authenticateWithGoogle]);
+  const signUpWithGoogle = useCallback((btnEl) => authenticateWithGoogle(btnEl, 'signup'), [authenticateWithGoogle]);
+
+  const handleSsoCallback = useCallback(async () => {
     try {
-      if (clerkStatus === 'loading' && clerkInitPromiseRef.current) {
+      if (clerkInitPromiseRef.current) {
         await clerkInitPromiseRef.current;
       }
-      if (window.Clerk && window.Clerk.loaded && typeof window.Clerk.openSignUp === 'function') {
-        window.Clerk.openSignUp({
-          fallbackRedirectUrl: '/dashboard',
-          appearance: getClerkAppearance()
+      if (!window.Clerk || typeof window.Clerk.handleRedirectCallback !== 'function') {
+        throw new Error('Clerk handleRedirectCallback unavailable');
+      }
+      await window.Clerk.handleRedirectCallback(
+        {
+          signInFallbackRedirectUrl: '/dashboard',
+          signUpFallbackRedirectUrl: '/dashboard'
+        },
+        (to) => {
+          let target = '/dashboard';
+          if (typeof to === 'string' && to) {
+            target = to.startsWith('http') ? new URL(to).pathname : to;
+          }
+          navigate(target, { replace: true });
+          return Promise.resolve();
+        }
+      );
+      if (window.Clerk.user) {
+        const clerkUser = window.Clerk.user;
+        const primaryEmail = clerkUser.primaryEmailAddress ? clerkUser.primaryEmailAddress.emailAddress : '';
+        const fullName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'User';
+        if (window.Clerk.session && typeof window.Clerk.session.getToken === 'function') {
+          try {
+            const tok = await withTimeout(window.Clerk.session.getToken(), 5000, 'Clerk callback getToken');
+            if (tok) API.setToken(tok);
+          } catch (e) {
+            console.warn('Clerk callback getToken error:', e);
+          }
+        }
+        setCurrentUser({
+          id: clerkUser.id,
+          name: fullName,
+          email: primaryEmail,
+          imageUrl: clerkUser.imageUrl
         });
-        return;
+        navigate('/dashboard', { replace: true });
       }
-      showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
     } catch (err) {
-      console.warn('Error opening Clerk sign up modal:', err);
+      console.warn('SSO callback error:', err);
       showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
-    } finally {
-      if (btnEl && origHtml !== null) {
-        btnEl.disabled = false;
-        btnEl.innerHTML = origHtml;
-      }
+      navigate('/login', { replace: true });
     }
-  }, [clerkStatus, getClerkAppearance, showToast]);
+  }, [navigate, showToast]);
 
   const logout = useCallback(async () => {
     if (window.Clerk && window.Clerk.session && typeof window.Clerk.signOut === 'function') {
@@ -343,8 +370,9 @@ export function AuthProvider({ children }) {
         setCurrentUser,
         authReady,
         clerkStatus,
-        openSignIn,
-        openSignUp,
+        signInWithGoogle,
+        signUpWithGoogle,
+        handleSsoCallback,
         logout
       }}
     >

@@ -11,10 +11,12 @@
 
 const { chromium } = require('playwright');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 
 const BASE_URL = process.env.TEST_URL || 'http://localhost:5000';
-const SCREENSHOT_DIR = path.join(__dirname, '../test-results/screenshots');
+const OUTPUT_DIR = path.join(os.tmpdir(), 'pathfolio-test-results');
+const SCREENSHOT_DIR = path.join(OUTPUT_DIR, 'screenshots');
 
 async function runTestSuite() {
   console.log('====================================================');
@@ -411,7 +413,7 @@ async function runTestSuite() {
     });
   }
 
-  const reportPath = path.join(__dirname, '../test-results/e2e-report.json');
+  const reportPath = path.join(OUTPUT_DIR, 'e2e-report.json');
   fs.writeFileSync(reportPath, JSON.stringify(results, null, 2));
   console.log(`\nDetailed report saved to: ${reportPath}`);
   console.log(`Screenshots saved to    : ${SCREENSHOT_DIR}`);
