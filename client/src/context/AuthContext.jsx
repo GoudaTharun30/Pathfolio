@@ -331,9 +331,9 @@ export function AuthProvider({ children }) {
       }
     }
     API.removeToken();
-    setCurrentUser(null);
+    navigate('/', { replace: true });
+    setTimeout(() => setCurrentUser(null), 0);
     showToast('Logged out successfully.');
-    navigate('/');
   }, [navigate, showToast]);
 
   return (

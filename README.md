@@ -6,7 +6,7 @@
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: React
+- **Frontend**: React 18, Vite, React Router (`client/src`)
 - **Backend**: Node.js, Express.js
 - **Database**: MongoDB with Mongoose (includes automatic memory-store fallback during local development if MongoDB service is offline)
 - **AI Service Abstraction**: Multi-provider support for Google Gemini API, OpenAI API, and an intelligent rule-based Mock fallback provider
@@ -46,11 +46,16 @@ npm test
 ```
 (Or run `npm run seed` to populate initial roadmaps and project recommendations).
 
-### 4. Start Application
+### 4. Build & Start Application
 ```bash
+npm run build
 npm start
 ```
-Open **`http://localhost:5000`** in your browser.
+For local development with Vite HMR + Express API proxy:
+```bash
+npm run dev
+```
+Open **`http://localhost:5000`** (or the Vite dev server URL printed in the terminal) in your browser.
 
 
 ---
@@ -102,11 +107,9 @@ Every page navigation and theme switch triggers a 5-stage animation:
 
 | File | Purpose |
 |---|---|
-| `client/public/js/paper/paperCrunch.js` | Core `PaperCrunchEngine` singleton — WebGL init, vertex deformation, animation loop |
-| `client/public/js/paper/paperTransitions.js` | Coordinator — page transitions, theme transforms, modal physics |
+| `client/src/utils/themeManager.js` | Theme state, Paper/Normal mode, and `setThemeStyle()` transitions |
+| `client/src/App.jsx` | React Router routes and layout/modal/drawer composition |
 | `client/public/css/paper/paper-crunch.css` | Overlay styles, `paper-unfold-settle` keyframe, reduced-motion guard |
-| `client/public/js/utils/themeManager.js` | `setThemeStyle()` — triggers paper crunch on theme change |
-| `client/public/js/app.js` | `navigate()` — calls transitions with debounce guard |
 
 ### Features
 

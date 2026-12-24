@@ -103,10 +103,10 @@ async function runTestSuite() {
     const featuresVisible = await page.locator('#features').isVisible();
     record('Features section navigable via anchor', featuresVisible, 'Features section not visible');
 
-    await page.click('a[href="/#how-it-works"]');
+    await page.click('a[href="/#connected-journey"]');
     await page.waitForTimeout(500);
-    const howItWorksVisible = await page.locator('#how-it-works').isVisible();
-    record('How-It-Works section navigable via anchor', howItWorksVisible, 'How it works section not visible');
+    const howItWorksVisible = await page.locator('#connected-journey').isVisible();
+    record('How-It-Works section navigable via anchor', howItWorksVisible, 'Connected journey section not visible');
 
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, '01_homepage.png'), fullPage: false });
 
@@ -161,7 +161,7 @@ async function runTestSuite() {
     // TEST 3: Forms & Authentication Flow
     // ----------------------------------------------------
     console.log('\n[3/6] Testing Authentication Forms & Session Creation...');
-    await page.evaluate(() => app.navigate('login'));
+    await page.locator('#public-nav-links button:has-text("Login")').first().click();
     await page.waitForTimeout(800);
 
     const clerkMountVisible = await page.locator('#clerk-signin-mount').isVisible();
@@ -187,8 +187,8 @@ async function runTestSuite() {
         });
         const data = await res.json();
         if (res.ok && data.token) {
-          API.setToken(data.token);
-          app.currentUser = data.user;
+          localStorage.setItem('pathfolio_token', data.token);
+          localStorage.setItem('token', data.token);
           return { success: true, token: data.token, user: data.user };
         }
         return { success: false, error: data.error };
@@ -200,8 +200,8 @@ async function runTestSuite() {
     record('User Registration & JWT Session Generation', regResult.success, regResult.error);
 
     // Refresh view state into authenticated dashboard
-    await page.evaluate(() => app.navigate('dashboard'));
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE_URL}/dashboard`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.locator('#app-shell').waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
 
     const appShellVisible = await page.locator('#app-shell').isVisible();
     record('App Shell activates for authenticated session', appShellVisible, 'App shell not displayed');
@@ -224,8 +224,9 @@ async function runTestSuite() {
     ];
 
     for (const p of pagesToTest) {
-      await page.evaluate(r => app.navigate(r), p.route);
-      await page.waitForTimeout(800);
+      await page.locator(`#nav-${p.route} a`).click();
+      await page.locator(p.selector).first().waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
+      await page.waitForTimeout(300);
 
       const headingText = await page.locator('#page-title-heading').innerText().catch(() => '');
       const contentHasContent = (await page.locator(p.selector).count()) > 0;
@@ -238,8 +239,9 @@ async function runTestSuite() {
 
     // Test Interactive Roadmap Detail Sub-page
     console.log('\nTesting Interactive Roadmap Detail Page...');
-    await page.evaluate(() => app.navigate('roadmap-detail', { slug: 'frontend-developer' }));
-    await page.waitForTimeout(1000);
+    await page.goto(`${BASE_URL}/roadmaps/frontend-developer`, { waitUntil: 'domcontentloaded', timeout: 15000 });
+    await page.locator('.level-block, .roadmap-level, .node-card, .level-container, .timeline-item').first().waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
+    await page.waitForTimeout(300);
 
     const roadmapTitle = await page.locator('#page-title-heading').innerText().catch(() => '');
     const roadmapMilestones = await page.locator('.level-block, .roadmap-level, .node-card, .level-container, .timeline-item').count();
@@ -262,11 +264,12 @@ async function runTestSuite() {
 
     // AI Career Assistant Chat Trigger
     const aiTriggerBtn = page.locator('.floating-ai-trigger');
+    await aiTriggerBtn.waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
     record('AI Career Assistant floating button visible', await aiTriggerBtn.isVisible(), 'Floating trigger not visible');
 
     await aiTriggerBtn.click();
     await page.waitForTimeout(500);
-    const aiChatVisible = await page.locator('#ai-chat-window.active').isVisible();
+    const aiChatVisible = await page.locator('#ai-chat-window').isVisible();
     record('AI Assistant window opens on trigger click', aiChatVisible, 'AI window not open');
 
     // Test sending an AI chat message
@@ -288,7 +291,6 @@ async function runTestSuite() {
     // ----------------------------------------------------
     console.log('\n[5B/6] Testing Navigation with Throwing Clerk.mountUserButton...');
     await page.evaluate(() => {
-      app._userButtonMounted = false;
       window.Clerk = {
         loaded: true,
         user: {
@@ -333,7 +335,8 @@ async function runTestSuite() {
     for (const sel of rapidTargets) {
       await page.locator(sel).click();
     }
-    await page.waitForTimeout(1000);
+    await page.locator('#project-roadmap-selector').waitFor({ state: 'visible', timeout: 12000 }).catch(() => {});
+    await page.waitForTimeout(300);
     const finalUrl = page.url();
     const finalHeading = await page.locator('#page-title-heading').innerText().catch(() => '');
     const onProjects = finalUrl.includes('/projects') && finalHeading.includes('Project') && (await page.locator('#project-roadmap-selector').count()) > 0;
@@ -379,11 +382,11 @@ async function runTestSuite() {
     // TEST 6: Session Termination & Logout
     // ----------------------------------------------------
     console.log('\n[6/6] Testing Logout & Cleanup...');
-    await page.evaluate(() => app.logout());
-    await page.waitForTimeout(500);
+    await page.locator('.sidebar-footer button:has-text("Logout")').click();
+    await page.locator('.hero-section').waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
 
     const returnedToLanding = await page.locator('.hero-section').isVisible();
-    record('Logout returns cleanly to public landing view', returnedToLanding, 'Public hero section not visible after logout');
+    record('Logout returns cleanly to public landing view', returnedToLanding, `Public hero section not visible after logout (url=${page.url()})`);
 
   } catch (globalErr) {
     record('Critical Playwright Execution Error', false, globalErr.message);
