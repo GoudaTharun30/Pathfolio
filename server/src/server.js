@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const helmet = require('helmet');
 const path = require('path');
 const env = require('./config/environment');
 const { connectDB } = require('./config/database');
@@ -18,8 +19,72 @@ const aiRoutes = require('./routes/aiRoutes');
 
 const app = express();
 
-// Core Middleware
-app.use(cors());
+// Security headers & Content Security Policy
+app.use(helmet({
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'https://*.clerk.accounts.dev',
+        'https://*.clerk.com',
+        'https://challenges.cloudflare.com'
+      ],
+      styleSrc: [
+        "'self'",
+        "'unsafe-inline'",
+        'https://cdnjs.cloudflare.com',
+        'https://fonts.googleapis.com'
+      ],
+      fontSrc: [
+        "'self'",
+        'data:',
+        'https://cdnjs.cloudflare.com',
+        'https://fonts.gstatic.com'
+      ],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+      connectSrc: [
+        "'self'",
+        'https://*.clerk.accounts.dev',
+        'https://*.clerk.com',
+        'https://clerk-telemetry.com'
+      ],
+      frameSrc: [
+        "'self'",
+        'https://*.clerk.accounts.dev',
+        'https://*.clerk.com',
+        'https://challenges.cloudflare.com'
+      ],
+      workerSrc: ["'self'", 'blob:'],
+      upgradeInsecureRequests: env.NODE_ENV === 'production' ? [] : null
+    }
+  }
+}));
+
+// Restricted CORS
+const allowedOrigins = new Set([
+  `http://localhost:${env.PORT}`,
+  `http://127.0.0.1:${env.PORT}`,
+  ...env.CORS_ORIGINS
+]);
+if (env.NODE_ENV !== 'production') {
+  allowedOrigins.add('http://localhost:5173');
+  allowedOrigins.add('http://127.0.0.1:5173');
+}
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.has(origin)) {
+      return callback(null, true);
+    }
+    const corsErr = new Error(`Origin not allowed by CORS: ${origin}`);
+    corsErr.statusCode = 403;
+    return callback(corsErr);
+  },
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

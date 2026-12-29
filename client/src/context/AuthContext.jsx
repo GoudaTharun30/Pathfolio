@@ -20,6 +20,7 @@ export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   const [clerkStatus, setClerkStatus] = useState('loading');
+  const [googleAuthLoading, setGoogleAuthLoading] = useState(false);
   const { showToast } = useToast();
   const { config } = useTheme();
   const navigate = useNavigate();
@@ -275,12 +276,8 @@ export function AuthProvider({ children }) {
     return () => { active = false; };
   }, []);
 
-  const authenticateWithGoogle = useCallback(async (btnEl, mode = 'signin') => {
-    const origHtml = btnEl ? btnEl.innerHTML : null;
-    if (btnEl) {
-      btnEl.disabled = true;
-      btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Loading Google...';
-    }
+  const authenticateWithGoogle = useCallback(async (mode = 'signin') => {
+    setGoogleAuthLoading(true);
     try {
       if (clerkInitPromiseRef.current) {
         await clerkInitPromiseRef.current;
@@ -301,15 +298,12 @@ export function AuthProvider({ children }) {
       console.warn('Error starting Google OAuth redirect:', err);
       showToast('Google sign-in is unavailable. Please use email and password.', 'warning');
     } finally {
-      if (btnEl && origHtml !== null) {
-        btnEl.disabled = false;
-        btnEl.innerHTML = origHtml;
-      }
+      setGoogleAuthLoading(false);
     }
   }, [showToast]);
 
-  const signInWithGoogle = useCallback((btnEl) => authenticateWithGoogle(btnEl, 'signin'), [authenticateWithGoogle]);
-  const signUpWithGoogle = useCallback((btnEl) => authenticateWithGoogle(btnEl, 'signup'), [authenticateWithGoogle]);
+  const signInWithGoogle = useCallback(() => authenticateWithGoogle('signin'), [authenticateWithGoogle]);
+  const signUpWithGoogle = useCallback(() => authenticateWithGoogle('signup'), [authenticateWithGoogle]);
 
   const handleSsoCallback = useCallback(async () => {
     try {
@@ -386,6 +380,7 @@ export function AuthProvider({ children }) {
         authReady,
         isLoggingOutRef,
         clerkStatus,
+        googleAuthLoading,
         signInWithGoogle,
         signUpWithGoogle,
         handleSsoCallback,

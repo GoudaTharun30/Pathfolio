@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { API } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { TemplateRenderers } from '../utils/templateRenderers';
+import { escapeHtml } from '../utils/escapeHtml';
 
 const TEMPLATES = [
   { id: 'developer', name: 'Developer', badge: 'Dark Tech Theme', badgeClass: 'badge-primary', icon: 'fa-code', color: 'var(--primary)' },
@@ -84,7 +85,7 @@ export default function PortfolioBuilderPage() {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${profileData.basicInfo?.fullName || 'Portfolio'} — Personal Showcase</title>
+  <title>${escapeHtml(profileData.basicInfo?.fullName || 'Portfolio')} — Personal Showcase</title>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
   <style>
