@@ -7,10 +7,10 @@
 ## 🛠️ Technology Stack
 
 - **Frontend**: React 18, Vite, React Router (`client/src`)
-- **Backend**: Node.js, Express.js
-- **Database**: MongoDB with Mongoose (includes automatic memory-store fallback during local development if MongoDB service is offline)
+- **Backend**: Node.js, Express.js (`server/src`)
+- **Database**: MongoDB with Mongoose (optional in-memory fallback when `ALLOW_MEMORY_DB=true`)
 - **AI Service Abstraction**: Multi-provider support for Google Gemini API, OpenAI API, and an intelligent rule-based Mock fallback provider
-- **Authentication**: JWT (JSON Web Tokens), bcrypt password hashing, input validation, and protected routes
+- **Authentication**: JWT (JSON Web Tokens), Clerk, bcrypt password hashing, input validation, and protected routes
 
 ---
 
@@ -32,7 +32,14 @@ MONGODB_URI=mongodb+srv://<username>:<password>@<cluster-host>/pathfolio?retryWr
 # Local MongoDB (Alternative for offline local development):
 # MONGODB_URI=mongodb://127.0.0.1:27017/pathfolio
 
-JWT_SECRET=pathfolio_super_secret_jwt_key_2026
+# Required in every environment:
+JWT_SECRET=your_strong_random_jwt_secret
+
+# Optional: allow in-memory fallback when MongoDB is unavailable (default: false)
+# ALLOW_MEMORY_DB=true
+
+# Optional: comma-separated allowed CORS origins (localhost:5173 allowed automatically in development)
+# CORS_ORIGINS=http://localhost:5000
 
 # AI Provider Options: gemini | openai | mock
 AI_PROVIDER=gemini
@@ -44,7 +51,7 @@ OPENAI_API_KEY=your_openai_key_here
 ```bash
 npm test
 ```
-(Or run `npm run seed` to populate initial roadmaps and project recommendations).
+(Or run `npm run seed` to populate initial roadmaps and project recommendations.)
 
 ### 4. Build & Start Application
 ```bash
@@ -55,7 +62,51 @@ For local development with Vite HMR + Express API proxy:
 ```bash
 npm run dev
 ```
-Open **`http://localhost:5000`** (or the Vite dev server URL printed in the terminal) in your browser.
+Open **`http://localhost:5000`** (production) or **`http://localhost:5173`** (Vite dev server) in your browser.
+
+---
+
+## 📁 Folder Structure
+
+```text
+pathfolio/
+├── client/
+│   ├── public/          # Static assets & Paper/Normal theme CSS
+│   ├── src/
+│   │   ├── components/  # Shared UI components, modals, navbar, AI chat
+│   │   ├── context/     # AuthContext & ToastContext
+│   │   ├── pages/       # Route pages (Landing, Dashboard, Profile, etc.)
+│   │   └── utils/       # API client, themeManager, templateRenderers, PDF export
+│   ├── index.html
+│   └── vite.config.js
+├── server/
+│   └── src/
+│       ├── config/      # Database connection & memory fallback
+│       ├── controllers/ # Route handlers
+│       ├── middleware/  # Auth, errorHandler, rate limiting
+│       ├── models/      # Mongoose schemas
+│       ├── routes/      # Express API routes
+│       ├── scripts/     # DB verification, planner/project tests, seeders
+│       └── services/    # AI, planner, project recommendation, and resume services
+├── scripts/             # E2E & visual verification scripts
+└── package.json
+```
+
+---
+
+## 📜 Available Scripts
+
+| Script | Purpose |
+|---|---|
+| `npm run dev` | Start Express API and Vite React dev server concurrently |
+| `npm run build` | Build the React client (`client/dist`) |
+| `npm start` | Start the Express production server |
+| `npm test` / `npm run db:verify` | Verify MongoDB connection |
+| `npm run seed` | Seed roadmaps and project recommendations |
+| `npm run test:planner` | Run learning planner unit checks |
+| `npm run test:projects` | Run project recommender unit checks |
+| `npm run validate:projects` | Validate project seed data |
+| `npm run test:e2e` | Run Playwright end-to-end tests |
 
 
 ---
@@ -121,15 +172,11 @@ Every page navigation and theme switch triggers a 5-stage animation:
 - ✅ **Reduced-motion accessibility** — skips deformation, fires callback instantly
 - ✅ **CSS 3D fallback** for environments without WebGL
 
-### Running the Animation Test Suite
+### Running Tests
 
 ```bash
-npm run test:paper-crunch
-```
-
-Runs 18 Playwright E2E tests covering engine init, theme transforms, all 8 page routes, modal physics, browser history, rapid-nav guard, reduced-motion mode, and the CSS fallback.
-
-Expected output:
-```
-TOTAL TESTS: 18 | PASSED: 18 | FAILED: 0 | Console Errors: 0
+npm run test:planner
+npm run test:projects
+npm run validate:projects
+npm run test:e2e
 ```
