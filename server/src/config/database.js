@@ -129,15 +129,25 @@ const connectDB = async () => {
       console.error('      3. URL-encode special characters in password (e.g., %40 for @, %23 for #).');
       console.error('      4. Verify MONGODB_URI in your .env file.');
       console.error('');
-      console.warn('⚠️ Activating temporary in-memory store so server remains functional during development.');
-      console.warn('   ⚠️ NOTICE: Changes will NOT be saved to MongoDB Atlas until connection is fixed.');
-      useMemoryStore = true;
+      if (env.ALLOW_MEMORY_DB) {
+        console.warn('⚠️ ALLOW_MEMORY_DB=true is set: activating temporary in-memory store.');
+        console.warn('   ⚠️ NOTICE: Accounts and resumes will NOT persist across restarts.');
+        useMemoryStore = true;
+      } else {
+        console.error('❌ Exiting because ALLOW_MEMORY_DB is not enabled. Set ALLOW_MEMORY_DB=true only for ephemeral local testing.');
+        process.exit(1);
+      }
     } else {
       // Local MongoDB connection failure
       console.warn('⚠️ Could not connect to local MongoDB on 127.0.0.1:27017.');
       console.warn(`   (Details: ${error.message})`);
-      console.warn('   Activating in-memory DB fallback for local development.');
-      useMemoryStore = true;
+      if (env.ALLOW_MEMORY_DB) {
+        console.warn('   ALLOW_MEMORY_DB=true is set: activating in-memory DB fallback for local development.');
+        useMemoryStore = true;
+      } else {
+        console.error('❌ Exiting because MongoDB is unavailable and ALLOW_MEMORY_DB is not set to true.');
+        process.exit(1);
+      }
     }
   }
 };
