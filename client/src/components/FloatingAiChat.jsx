@@ -35,8 +35,8 @@ export default function FloatingAiChat() {
         body: JSON.stringify({ prompt })
       });
       setMessages(prev => [...prev, { role: 'ai', text: res.reply || 'I could not generate a reply.' }]);
-    } catch {
-      setMessages(prev => [...prev, { role: 'ai', text: 'Sorry, AI service is currently unavailable.' }]);
+    } catch (err) {
+      setMessages(prev => [...prev, { role: 'ai', text: err?.message || 'Sorry, AI service is currently unavailable.' }]);
     } finally {
       setSending(false);
     }

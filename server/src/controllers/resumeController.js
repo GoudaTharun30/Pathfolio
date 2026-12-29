@@ -2,6 +2,12 @@ const { getDbState, memoryStore } = require('../config/database');
 const Resume = require('../models/Resume');
 const Profile = require('../models/Profile');
 const aiService = require('../services/ai/aiService');
+const {
+  redactResumeData,
+  checkResumeCompleteness,
+  filterHallucinatedSuggestions,
+  computeJdKeywordMatch
+} = require('../services/ai/atsGuard');
 
 const DEFAULT_SECTION_ORDER = [
   'summary',
@@ -130,8 +136,42 @@ const aiCustomizeResume = async (req, res, next) => {
   }
 };
 
+const atsOptimizeResume = async (req, res, next) => {
+  try {
+    const { resumeData, jobDescription } = req.body;
+    if (!resumeData || typeof resumeData !== 'object') {
+      return res.status(400).json({ error: 'resumeData is required.' });
+    }
+
+    const redacted = redactResumeData(resumeData);
+    const completeness = checkResumeCompleteness(redacted);
+    if (completeness.isNearlyEmpty) {
+      return res.status(400).json({
+        error: `Please add your ${completeness.missingFields.join(', ')} before running ATS optimization.`,
+        missingFields: completeness.missingFields
+      });
+    }
+
+    const { matchedKeywords, missingKeywords } = computeJdKeywordMatch(redacted, jobDescription || '');
+    const aiResult = await aiService.generateAtsOptimization(redacted, jobDescription || '');
+    const { accepted, rejectedCount } = filterHallucinatedSuggestions(aiResult.suggestions || [], redacted);
+
+    res.json({
+      suggestions: accepted,
+      rejectedCount,
+      matchedKeywords,
+      missingKeywords,
+      recommendAtsSafeTemplate: Boolean(aiResult.recommendAtsSafeTemplate),
+      summaryNote: aiResult.summaryNote || ''
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getResume,
   saveResume,
-  aiCustomizeResume
+  aiCustomizeResume,
+  atsOptimizeResume
 };

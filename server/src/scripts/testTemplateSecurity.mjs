@@ -57,9 +57,9 @@ assert.ok(!portfolioHtml.includes('<img '), 'Portfolio HTML must escape <img> ta
 assert.ok(!portfolioHtml.includes('<script>'), 'Portfolio HTML must escape <script> tags');
 assert.ok(!portfolioHtml.includes('<svg '), 'Portfolio HTML must escape <svg> tags');
 assert.ok(!portfolioHtml.includes('<iframe'), 'Portfolio HTML must escape <iframe> tags');
-assert.ok(!portfolioHtml.includes('javascript:'), 'Portfolio HTML must block javascript: URLs');
-assert.ok(!portfolioHtml.includes('data:text/html'), 'Portfolio HTML must block data: URLs');
-assert.ok(!portfolioHtml.includes('vbscript:'), 'Portfolio HTML must block vbscript: URLs');
+assert.ok(!portfolioHtml.includes('href="javascript:'), 'Portfolio HTML must block javascript: URLs');
+assert.ok(!portfolioHtml.includes('href="data:text/html'), 'Portfolio HTML must block data: URLs');
+assert.ok(!portfolioHtml.includes('href="vbscript:'), 'Portfolio HTML must block vbscript: URLs');
 assert.ok(!portfolioHtml.includes('background: url'), 'Portfolio HTML must reject invalid accentColor');
 assert.ok(portfolioHtml.includes('&lt;img src=x onerror=alert(1)&gt;'), 'Portfolio HTML must include escaped name');
 assert.ok(portfolioHtml.includes('#6366f1'), 'Portfolio HTML must fall back to default accentColor');

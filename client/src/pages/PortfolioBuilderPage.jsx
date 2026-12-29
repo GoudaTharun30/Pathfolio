@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { API } from '../services/api';
 import { useToast } from '../context/ToastContext';
 import { TemplateRenderers } from '../utils/templateRenderers';
-import { escapeHtml } from '../utils/escapeHtml';
 
 const TEMPLATES = [
   { id: 'developer', name: 'Developer', badge: 'Dark Tech Theme', badgeClass: 'badge-primary', icon: 'fa-code', color: 'var(--primary)' },
@@ -23,6 +22,7 @@ export default function PortfolioBuilderPage() {
   const [aiPrompt, setAiPrompt] = useState('');
   const [generating, setGenerating] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [pendingAiPreview, setPendingAiPreview] = useState(null);
 
   const loadData = async () => {
     setLoading(true);
@@ -48,19 +48,61 @@ export default function PortfolioBuilderPage() {
     if (!aiPrompt.trim() || generating) return;
     setGenerating(true);
     try {
+      const currentSnapshot = {
+        templateId: activeTemplate,
+        ...customConfig
+      };
       const res = await API.request('/portfolios/ai-customize', {
         method: 'POST',
-        body: JSON.stringify({ prompt: aiPrompt })
+        body: JSON.stringify({ prompt: aiPrompt, currentConfig: currentSnapshot })
       });
-      if (res.aiConfig) {
-        setCustomConfig(prev => ({ ...prev, ...res.aiConfig }));
-        showToast('AI Portfolio design applied safely!');
+      const updates = res.updates || {};
+      const changes = Array.isArray(res.changes) ? res.changes : [];
+      const unsupported = Array.isArray(res.unsupported) ? res.unsupported : [];
+      const hasUpdates = Object.keys(updates).length > 0;
+
+      if (!hasUpdates && changes.length === 0) {
+        setPendingAiPreview({
+          updates: {},
+          changes: [],
+          unsupported: unsupported.length ? unsupported : ['No supported design settings matched your prompt.'],
+          previewTemplateId: activeTemplate,
+          previewConfig: customConfig
+        });
+        showToast('No supported portfolio settings were changed.', 'warning');
+        return;
       }
+
+      const nextTemplateId = updates.templateId || activeTemplate;
+      const nextConfig = { ...customConfig, ...updates };
+      setPendingAiPreview({
+        updates,
+        changes,
+        unsupported,
+        previewTemplateId: nextTemplateId,
+        previewConfig: nextConfig
+      });
+      showToast('AI preview ready — review and click Apply or Discard.');
     } catch {
       // Handled by API.request
     } finally {
       setGenerating(false);
     }
+  };
+
+  const applyAiPreview = () => {
+    if (!pendingAiPreview) return;
+    if (pendingAiPreview.updates?.templateId) {
+      setActiveTemplate(pendingAiPreview.updates.templateId);
+    }
+    setCustomConfig(pendingAiPreview.previewConfig);
+    setPendingAiPreview(null);
+    showToast('AI Portfolio design applied!');
+  };
+
+  const discardAiPreview = () => {
+    setPendingAiPreview(null);
+    showToast('Discarded AI preview.', 'info');
   };
 
   const saveConfig = async () => {
@@ -79,23 +121,9 @@ export default function PortfolioBuilderPage() {
   };
 
   const exportHTML = () => {
-    const content = TemplateRenderers.renderPortfolioHTML(activeTemplate, profileData, customConfig);
-    const fullHTML = `<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${escapeHtml(profileData.basicInfo?.fullName || 'Portfolio')} — Personal Showcase</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap">
-  <style>
-    body { margin: 0; padding: 0; font-family: 'Outfit', sans-serif; background: #0f172a; }
-  </style>
-</head>
-<body>
-  ${content}
-</body>
-</html>`;
+    const effectiveTemplate = pendingAiPreview ? pendingAiPreview.previewTemplateId : activeTemplate;
+    const effectiveConfig = pendingAiPreview ? pendingAiPreview.previewConfig : customConfig;
+    const fullHTML = TemplateRenderers.renderPortfolioFullHTML(effectiveTemplate, profileData, effectiveConfig);
 
     const blob = new Blob([fullHTML], { type: 'text/html' });
     const url = URL.createObjectURL(blob);
@@ -129,7 +157,9 @@ export default function PortfolioBuilderPage() {
     );
   }
 
-  const previewHtml = TemplateRenderers.renderPortfolioHTML(activeTemplate, profileData, customConfig);
+  const effectiveTemplate = pendingAiPreview ? pendingAiPreview.previewTemplateId : activeTemplate;
+  const effectiveConfig = pendingAiPreview ? pendingAiPreview.previewConfig : customConfig;
+  const previewFullHtml = TemplateRenderers.renderPortfolioFullHTML(effectiveTemplate, profileData, effectiveConfig);
 
   return (
     <>
@@ -144,7 +174,15 @@ export default function PortfolioBuilderPage() {
           <div
             key={tpl.id}
             className={`template-card${activeTemplate === tpl.id ? ' active' : ''}`}
-            onClick={() => setActiveTemplate(tpl.id)}
+            onClick={() => {
+              setActiveTemplate(tpl.id);
+              setCustomConfig(prev => {
+                if (!prev.templateId) return prev;
+                const copy = { ...prev };
+                delete copy.templateId;
+                return copy;
+              });
+            }}
           >
             <i className={`fa-solid ${tpl.icon}`} style={{ fontSize: '1.5rem', color: tpl.color }} />
             <h4 style={{ marginTop: '0.5rem' }}>{tpl.name}</h4>
@@ -178,6 +216,40 @@ export default function PortfolioBuilderPage() {
             )}
           </button>
         </div>
+
+        {pendingAiPreview && (
+          <div id="portfolio-ai-preview-banner" style={{ marginTop: '1rem', padding: '1rem', borderRadius: '10px', border: '1px solid var(--primary)', background: 'var(--bg-body)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '0.5rem' }}>
+              <strong><i className="fa-solid fa-eye" style={{ color: 'var(--primary)' }} /> AI Design Preview</strong>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {Object.keys(pendingAiPreview.updates || {}).length > 0 && (
+                  <button type="button" className="btn btn-primary btn-sm" id="portfolio-ai-apply-btn" onClick={applyAiPreview}>
+                    <i className="fa-solid fa-check" /> Apply
+                  </button>
+                )}
+                <button type="button" className="btn btn-secondary btn-sm" id="portfolio-ai-discard-btn" onClick={discardAiPreview}>
+                  <i className="fa-solid fa-xmark" /> Discard
+                </button>
+              </div>
+            </div>
+            {pendingAiPreview.changes.length > 0 && (
+              <div style={{ fontSize: '0.85rem', marginBottom: '0.4rem' }}>
+                <strong>Changed:</strong>
+                <ul style={{ margin: '0.25rem 0 0 1.25rem', padding: 0 }}>
+                  {pendingAiPreview.changes.map((c, idx) => <li key={idx}>{c}</li>)}
+                </ul>
+              </div>
+            )}
+            {pendingAiPreview.unsupported.length > 0 && (
+              <div style={{ fontSize: '0.85rem', color: 'var(--warning)' }}>
+                <strong>Could not apply:</strong>
+                <ul style={{ margin: '0.25rem 0 0 1.25rem', padding: 0 }}>
+                  {pendingAiPreview.unsupported.map((u, idx) => <li key={idx}>{u}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       <div className="preview-container">
@@ -210,11 +282,21 @@ export default function PortfolioBuilderPage() {
           </div>
         </div>
 
-        <div
-          className={`preview-viewport ${previewMode}`}
-          id="portfolio-preview-viewport"
-          dangerouslySetInnerHTML={{ __html: previewHtml }}
-        />
+        <div className={`preview-viewport ${previewMode}`} id="portfolio-preview-viewport">
+          <iframe
+            title="Portfolio Live Preview"
+            sandbox="allow-popups allow-popups-to-escape-sandbox"
+            srcDoc={previewFullHtml}
+            style={{
+              width: '100%',
+              minHeight: '720px',
+              border: 'none',
+              borderRadius: '10px',
+              background: 'transparent',
+              display: 'block'
+            }}
+          />
+        </div>
       </div>
     </>
   );

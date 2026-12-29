@@ -31,8 +31,8 @@ const chatWithAi = async (req, res, next) => {
 
     const userContext = {
       fullName: profileData?.basicInfo?.fullName || req.user.name,
-      activeRoadmapTitle: activePath?.roadmapTitle || 'Full Stack Developer',
-      skills: profileData?.skills || ['HTML5', 'CSS3', 'JavaScript'],
+      activeRoadmapTitle: activePath?.roadmapTitle || 'Software Engineer',
+      skills: Array.isArray(profileData?.skills) ? profileData.skills : [],
       learningProgress: `${completedTasksCount}/${totalTasksCount} tasks completed`
     };
 

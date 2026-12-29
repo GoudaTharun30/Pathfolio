@@ -26,7 +26,10 @@ module.exports = {
     .filter(Boolean),
   AI_PROVIDER: process.env.AI_PROVIDER || 'gemini',
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
+  GEMINI_MODEL: (process.env.GEMINI_MODEL || 'gemini-3.8-flash').trim(),
   OPENAI_API_KEY: process.env.OPENAI_API_KEY || '',
+  OPENAI_MODEL: (process.env.OPENAI_MODEL || 'gpt-5.4-mini').trim(),
+  OPENAI_BASE_URL: (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').trim().replace(/\/+$/, ''),
   CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || '',
   CLERK_PUBLISHABLE_KEY: process.env.CLERK_PUBLISHABLE_KEY || process.env.VITE_CLERK_PUBLISHABLE_KEY || ''
 };

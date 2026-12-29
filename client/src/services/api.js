@@ -58,8 +58,13 @@ export const API = {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const isAiEndpoint = endpoint.startsWith('/ai/')
+      || endpoint.includes('/ai-customize')
+      || endpoint.includes('/ats-optimize');
+    const timeoutMs = isAiEndpoint ? 60000 : 20000;
+
     const controller = new AbortController();
-    const fetchTimeoutId = setTimeout(() => controller.abort(), 20000);
+    const fetchTimeoutId = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const response = await fetch('/api' + endpoint, {

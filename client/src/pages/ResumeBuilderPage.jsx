@@ -57,6 +57,11 @@ export default function ResumeBuilderPage() {
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [pendingAiSuggestion, setPendingAiSuggestion] = useState(null);
+  const [jobDescription, setJobDescription] = useState('');
+  const [atsLoading, setAtsLoading] = useState(false);
+  const [atsResult, setAtsResult] = useState(null);
+  const [atsEmptyNotice, setAtsEmptyNotice] = useState('');
+  const [atsUndoStack, setAtsUndoStack] = useState([]);
   const [isDirty, setIsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -284,6 +289,128 @@ export default function ResumeBuilderPage() {
     setPendingAiSuggestion(null);
     setIsDirty(true);
     showToast('AI style recommendations applied!');
+  };
+
+  const applySingleSuggestionToData = (data, sug) => {
+    const next = JSON.parse(JSON.stringify(data));
+    if (sug.section === 'summary') {
+      next.basicInfo = { ...(next.basicInfo || {}), aboutMe: sug.newText };
+    } else if (sug.section === 'experience' && typeof sug.itemIndex === 'number' && next.experience?.[sug.itemIndex]) {
+      next.experience[sug.itemIndex].description = sug.newText;
+    } else if (sug.section === 'projects' && typeof sug.itemIndex === 'number' && next.projects?.[sug.itemIndex]) {
+      next.projects[sug.itemIndex].description = sug.newText;
+    } else if (sug.section === 'skills') {
+      next.skills = sug.newText.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    return next;
+  };
+
+  const handleAtsOptimize = async () => {
+    if (!resumeData || atsLoading) return;
+    setAtsEmptyNotice('');
+
+    const hasSummary = Boolean((resumeData.basicInfo?.aboutMe || '').trim());
+    const hasExp = Array.isArray(resumeData.experience) && resumeData.experience.some(e => e?.role || e?.company || e?.description);
+    const hasProj = Array.isArray(resumeData.projects) && resumeData.projects.some(p => p?.name || p?.description);
+    const hasSkills = Array.isArray(resumeData.skills) && resumeData.skills.filter(Boolean).length > 0;
+
+    if (!hasSummary && !hasExp && !hasProj) {
+      const missing = [];
+      if (!hasSummary) missing.push('Professional Summary');
+      if (!hasSkills) missing.push('Skills');
+      missing.push('Experience or Projects');
+      const msg = `Your resume is nearly empty. Please fill in your ${missing.join(', ')} in the Content tab (or Profile) before running ATS optimization.`;
+      setAtsEmptyNotice(msg);
+      showToast(msg, 'warning');
+      return;
+    }
+
+    // Strip phone, email, and date of birth before sending to AI
+    const redacted = JSON.parse(JSON.stringify(resumeData));
+    if (redacted.basicInfo) {
+      delete redacted.basicInfo.email;
+      delete redacted.basicInfo.phone;
+      delete redacted.basicInfo.dob;
+      delete redacted.basicInfo.dateOfBirth;
+    }
+
+    setAtsLoading(true);
+    try {
+      const res = await API.request('/resumes/ats-optimize', {
+        method: 'POST',
+        body: JSON.stringify({
+          resumeData: redacted,
+          jobDescription: jobDescription.trim()
+        })
+      });
+      setAtsResult({
+        suggestions: Array.isArray(res.suggestions) ? res.suggestions : [],
+        rejectedCount: res.rejectedCount || 0,
+        matchedKeywords: Array.isArray(res.matchedKeywords) ? res.matchedKeywords : [],
+        missingKeywords: Array.isArray(res.missingKeywords) ? res.missingKeywords : [],
+        recommendAtsSafeTemplate: Boolean(res.recommendAtsSafeTemplate),
+        summaryNote: res.summaryNote || ''
+      });
+      if (Array.isArray(res.suggestions) && res.suggestions.length > 0) {
+        showToast(`ATS review ready: ${res.suggestions.length} suggestion(s).`);
+      } else {
+        showToast('ATS review complete.', 'info');
+      }
+    } catch {
+      // Handled by API.request
+    } finally {
+      setAtsLoading(false);
+    }
+  };
+
+  const acceptAtsSuggestion = (idx) => {
+    if (!atsResult?.suggestions?.[idx]) return;
+    const sug = atsResult.suggestions[idx];
+    setAtsUndoStack(prev => [...prev, JSON.parse(JSON.stringify(resumeData))]);
+    setResumeData(prev => applySingleSuggestionToData(prev, sug));
+    setIsDirty(true);
+    setAtsResult(prev => ({
+      ...prev,
+      suggestions: prev.suggestions.filter((_, i) => i !== idx)
+    }));
+  };
+
+  const rejectAtsSuggestion = (idx) => {
+    if (!atsResult?.suggestions?.[idx]) return;
+    setAtsResult(prev => ({
+      ...prev,
+      suggestions: prev.suggestions.filter((_, i) => i !== idx)
+    }));
+  };
+
+  const acceptAllAtsSuggestions = () => {
+    if (!atsResult?.suggestions?.length) return;
+    setAtsUndoStack(prev => [...prev, JSON.parse(JSON.stringify(resumeData))]);
+    setResumeData(prev => {
+      let updated = prev;
+      for (const sug of atsResult.suggestions) {
+        updated = applySingleSuggestionToData(updated, sug);
+      }
+      return updated;
+    });
+    setIsDirty(true);
+    setAtsResult(prev => ({ ...prev, suggestions: [] }));
+    showToast('Accepted all ATS rewrite suggestions. Click Save Design to persist.');
+  };
+
+  const undoLastAtsChange = () => {
+    if (atsUndoStack.length === 0) return;
+    const prevSnapshot = atsUndoStack[atsUndoStack.length - 1];
+    setAtsUndoStack(prev => prev.slice(0, -1));
+    setResumeData(prevSnapshot);
+    setIsDirty(true);
+    showToast('Undid last ATS change.', 'info');
+  };
+
+  const switchToAtsSafeTemplate = () => {
+    setActiveTemplate('onyx');
+    setIsDirty(true);
+    showToast('Switched to ATS-safe template (Onyx).');
   };
 
   const downloadPDF = () => {
@@ -735,6 +862,121 @@ export default function ResumeBuilderPage() {
                       <button className="btn btn-primary btn-sm" onClick={applyAiSuggestion}>Apply Changes</button>
                       <button className="btn btn-outline btn-sm" onClick={() => setPendingAiSuggestion(null)}>Dismiss</button>
                     </div>
+                  </div>
+                )}
+
+                <hr style={{ border: 'none', borderTop: '1px solid var(--border-color)', margin: '1rem 0' }} />
+
+                <div className="rb-editor-group-header">
+                  <span><i className="fa-solid fa-bullseye" style={{ color: 'var(--secondary)' }} /> ATS Content Rewrite</span>
+                  {atsUndoStack.length > 0 && (
+                    <button type="button" className="rb-icon-btn" id="ats-undo-btn" onClick={undoLastAtsChange}>
+                      <i className="fa-solid fa-rotate-left" /> Undo
+                    </button>
+                  )}
+                </div>
+                <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+                  Rewrites your existing summary, experience, projects, and skill order for ATS clarity without inventing facts. Accepted changes only update this resume until you click Save Design.
+                </p>
+                <div className="rb-field" style={{ marginTop: '0.5rem' }}>
+                  <label htmlFor="ats-job-description">Target Job Description (optional)</label>
+                  <textarea
+                    id="ats-job-description"
+                    className="rb-textarea"
+                    rows={3}
+                    placeholder="Paste a job description to check keyword alignment..."
+                    value={jobDescription}
+                    onChange={e => setJobDescription(e.target.value)}
+                  />
+                </div>
+                <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                  <button
+                    type="button"
+                    id="ats-optimize-btn"
+                    className="btn btn-primary btn-sm"
+                    onClick={handleAtsOptimize}
+                    disabled={atsLoading}
+                  >
+                    {atsLoading ? (
+                      <><i className="fa-solid fa-spinner fa-spin" /> Optimizing...</>
+                    ) : (
+                      <><i className="fa-solid fa-wand-magic-sparkles" /> Make it ATS friendly</>
+                    )}
+                  </button>
+                  {(!activeMeta.atsSafe || atsResult?.recommendAtsSafeTemplate) && !activeMeta.atsSafe && (
+                    <button type="button" id="ats-switch-template-btn" className="btn btn-outline btn-sm" onClick={switchToAtsSafeTemplate}>
+                      <i className="fa-solid fa-shield-halved" /> Switch to ATS-Safe Template (Onyx)
+                    </button>
+                  )}
+                </div>
+
+                {atsEmptyNotice && (
+                  <div id="ats-empty-notice" style={{ marginTop: '0.65rem', padding: '0.65rem', borderRadius: '8px', border: '1px solid var(--warning)', fontSize: '0.8rem', color: 'var(--warning)' }}>
+                    {atsEmptyNotice}
+                  </div>
+                )}
+
+                {atsResult && (
+                  <div id="ats-results-panel" style={{ marginTop: '0.75rem', display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                    {atsResult.summaryNote && (
+                      <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>{atsResult.summaryNote}</div>
+                    )}
+
+                    {(atsResult.matchedKeywords.length > 0 || atsResult.missingKeywords.length > 0) && (
+                      <div className="rb-item-card" style={{ padding: '0.65rem' }}>
+                        {atsResult.matchedKeywords.length > 0 && (
+                          <div style={{ marginBottom: atsResult.missingKeywords.length ? '0.45rem' : 0 }}>
+                            <strong style={{ fontSize: '0.78rem', color: 'var(--secondary)' }}>Matched JD Keywords:</strong>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.25rem' }}>
+                              {atsResult.matchedKeywords.map(kw => (
+                                <span key={kw} className="rb-mini-badge ats">{kw}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                        {atsResult.missingKeywords.length > 0 && (
+                          <div>
+                            <strong style={{ fontSize: '0.78rem', color: 'var(--warning)' }}>Missing JD Skills (advice only — not auto-added):</strong>
+                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginTop: '0.25rem' }}>
+                              {atsResult.missingKeywords.map(kw => (
+                                <span key={kw} className="rb-mini-badge">{kw}</span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {atsResult.suggestions.length > 0 && (
+                      <>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                          <strong style={{ fontSize: '0.82rem' }}>Suggested Rewrites ({atsResult.suggestions.length})</strong>
+                          <button type="button" id="ats-accept-all-btn" className="btn btn-primary btn-sm" onClick={acceptAllAtsSuggestions}>
+                            Accept all
+                          </button>
+                        </div>
+                        {atsResult.suggestions.map((sug, idx) => (
+                          <div key={idx} className="rb-item-card ats-suggestion-card" style={{ padding: '0.7rem' }}>
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
+                              <strong style={{ fontSize: '0.8rem', textTransform: 'capitalize' }}>
+                                {sug.section}{typeof sug.itemIndex === 'number' ? ` #${sug.itemIndex + 1}` : ''}
+                              </strong>
+                              <div style={{ display: 'flex', gap: '0.35rem' }}>
+                                <button type="button" className="btn btn-primary btn-sm" onClick={() => acceptAtsSuggestion(idx)}>Accept</button>
+                                <button type="button" className="btn btn-outline btn-sm" onClick={() => rejectAtsSuggestion(idx)}>Reject</button>
+                              </div>
+                            </div>
+                            <div style={{ fontSize: '0.76rem', color: 'var(--text-muted)', marginBottom: '0.35rem' }}>{sug.reason}</div>
+                            <div style={{ fontSize: '0.76rem', background: 'rgba(239, 68, 68, 0.08)', padding: '0.4rem', borderRadius: '6px', marginBottom: '0.3rem' }}>
+                              <strong>Before:</strong> {sug.originalText}
+                            </div>
+                            <div style={{ fontSize: '0.76rem', background: 'rgba(16, 185, 129, 0.08)', padding: '0.4rem', borderRadius: '6px' }}>
+                              <strong>After:</strong> {sug.newText}
+                            </div>
+                          </div>
+                        ))}
+                      </>
+                    )}
                   </div>
                 )}
               </div>

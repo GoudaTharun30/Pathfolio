@@ -79,17 +79,53 @@ const savePortfolio = async (req, res, next) => {
 
 const aiCustomizePortfolio = async (req, res, next) => {
   try {
-    const { prompt } = req.body;
-    if (!prompt) {
+    const userId = req.user.id;
+    const { prompt, currentConfig } = req.body;
+    if (!prompt || typeof prompt !== 'string' || !prompt.trim()) {
       return res.status(400).json({ error: 'Description prompt is required.' });
     }
 
-    // AI parses description into safe structured JSON schema
-    const aiConfig = await aiService.generatePortfolioConfig(prompt);
+    const { useMemoryStore } = getDbState();
+    let userProfile;
+    if (useMemoryStore) {
+      userProfile = (memoryStore.profiles || []).find(p => p.userId === userId);
+    } else {
+      userProfile = await Profile.findOne({ userId }).lean();
+    }
+
+    // Redacted profile summary: never send phone, email, or date of birth to AI
+    const profileSummary = {
+      name: userProfile?.basicInfo?.fullName || '',
+      about: userProfile?.basicInfo?.aboutMe || '',
+      skills: Array.isArray(userProfile?.skills) ? userProfile.skills : [],
+      projects: (userProfile?.projects || []).map(p => ({
+        name: p.name || '',
+        description: p.description || '',
+        technologies: Array.isArray(p.technologies) ? p.technologies : []
+      })),
+      experience: (userProfile?.experience || []).map(e => ({
+        role: e.role || '',
+        company: e.company || '',
+        startDate: e.startDate || '',
+        endDate: e.endDate || ''
+      })),
+      education: (userProfile?.education || []).map(ed => ({
+        degree: ed.degree || '',
+        branch: ed.branch || '',
+        institution: ed.institution || ''
+      }))
+    };
+
+    const aiResult = await aiService.generatePortfolioConfig(
+      prompt,
+      currentConfig && typeof currentConfig === 'object' ? currentConfig : {},
+      profileSummary
+    );
 
     res.json({
-      message: 'AI Portfolio Configuration generated successfully!',
-      aiConfig
+      updates: aiResult.updates || {},
+      changes: aiResult.changes || [],
+      unsupported: aiResult.unsupported || []
     });
   } catch (error) {
     next(error);
