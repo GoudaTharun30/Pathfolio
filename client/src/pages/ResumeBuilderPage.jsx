@@ -895,7 +895,7 @@ export default function ResumeBuilderPage() {
                     id="ats-optimize-btn"
                     className="btn btn-primary btn-sm"
                     onClick={handleAtsOptimize}
-                    disabled={atsLoading}
+                    disabled={atsLoading || aiLoading}
                   >
                     {atsLoading ? (
                       <><i className="fa-solid fa-spinner fa-spin" /> Optimizing...</>
@@ -908,6 +908,9 @@ export default function ResumeBuilderPage() {
                       <i className="fa-solid fa-shield-halved" /> Switch to ATS-Safe Template (Onyx)
                     </button>
                   )}
+                </div>
+                <div style={{ fontSize: '0.74rem', color: 'var(--text-muted)', marginTop: '0.35rem' }}>
+                  Resume content (excluding phone, email, and date of birth) is processed by third-party AI services.
                 </div>
 
                 {atsEmptyNotice && (

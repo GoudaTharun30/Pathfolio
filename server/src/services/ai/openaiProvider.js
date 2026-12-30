@@ -1,67 +1,100 @@
-const env = require('../../config/environment');
 const { AiServiceError, truncateInput } = require('./schemas');
 
-function isLocalOllamaUrl(baseUrl) {
-  return /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(baseUrl || '');
-}
+const callOpenAiApi = async ({ messages, jsonMode = false, config = {} }) => {
+  const providerName = config.name || 'openai-compatible';
+  const baseUrl = (config.baseUrl || '').trim().replace(/\/+$/, '');
+  const apiKey = (config.apiKey || '').trim();
+  const model = (config.model || '').trim();
+  const timeoutMs = config.timeoutMs || 25000;
 
-const callOpenAiApi = async ({ messages, jsonMode = false }) => {
-  const baseUrl = env.OPENAI_BASE_URL || 'https://api.openai.com/v1';
-  const localOllama = isLocalOllamaUrl(baseUrl);
-
-  if (!env.OPENAI_API_KEY && !localOllama) {
-    throw new AiServiceError('OPENAI_API_KEY is not configured in environment.', 503);
+  if (!baseUrl) {
+    throw new AiServiceError(`${providerName} base URL is not configured.`, 503);
+  }
+  if (!apiKey) {
+    throw new AiServiceError(`${providerName} API key is not configured.`, 503);
+  }
+  if (!model) {
+    throw new AiServiceError(`${providerName} model is not configured.`, 503);
   }
 
-  const headers = { 'Content-Type': 'application/json' };
-  if (env.OPENAI_API_KEY) {
-    headers['Authorization'] = `Bearer ${env.OPENAI_API_KEY}`;
+  const headers = {
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${apiKey}`
+  };
+
+  if (baseUrl.includes('openrouter.ai')) {
+    headers['HTTP-Referer'] = 'https://pathfolio.local';
+    headers['X-Title'] = 'Pathfolio';
   }
 
   const body = {
-    model: env.OPENAI_MODEL || 'gpt-5.4-mini',
+    model,
     messages,
-    temperature: jsonMode ? 0.3 : 0.7
+    temperature: jsonMode ? 0.3 : 0.7,
+    max_tokens: 1024
   };
 
   if (jsonMode) {
     body.response_format = { type: 'json_object' };
   }
 
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   let response;
   try {
     response = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers,
-      body: JSON.stringify(body)
+      body: JSON.stringify(body),
+      signal: controller.signal
     });
   } catch (err) {
-    throw new AiServiceError(`Failed to reach OpenAI-compatible API: ${err.message}`, 502);
+    if (err && err.name === 'AbortError') {
+      throw new AiServiceError(`${providerName} request timed out.`, 504);
+    }
+    throw new AiServiceError(`Failed to reach ${providerName}: ${err.message}`, 502);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!response.ok) {
     const errText = await response.text().catch(() => '');
     if (response.status === 429) {
-      throw new AiServiceError('AI provider rate limit reached. Please try again shortly.', 429);
+      throw new AiServiceError(`${providerName} rate limit reached.`, 429);
     }
     if (response.status === 401 || response.status === 403) {
-      throw new AiServiceError('AI provider API key was rejected. Check OPENAI_API_KEY in .env.', 502);
+      throw new AiServiceError(`${providerName} API key was rejected.`, response.status);
     }
-    throw new AiServiceError(`OpenAI-compatible API Error (${response.status}): ${errText.slice(0, 200)}`, 502);
+    if (response.status === 404 || response.status === 400) {
+      throw new AiServiceError(`${providerName} rejected model or request (${response.status}): ${errText.slice(0, 160)}`, response.status);
+    }
+    throw new AiServiceError(`${providerName} API Error (${response.status}): ${errText.slice(0, 160)}`, response.status >= 500 ? response.status : 502);
   }
 
   const data = await response.json();
   const content = data.choices?.[0]?.message?.content;
   if (!content) {
-    throw new AiServiceError('AI provider returned an empty response.', 502);
+    throw new AiServiceError(`${providerName} returned an empty response.`, 502);
   }
   return content;
 };
 
 module.exports = {
-  chat: async (userPrompt, userContext) => {
+  pingJson: async (config = {}) => {
+    return await callOpenAiApi({
+      messages: [
+        { role: 'system', content: 'Return ONLY a JSON object: {"ok":true}' },
+        { role: 'user', content: 'Ping' }
+      ],
+      jsonMode: true,
+      config
+    });
+  },
+
+  chat: async (userPrompt, userContext, config = {}) => {
     const skillsList = Array.isArray(userContext?.skills) && userContext.skills.length > 0
-      ? userContext.skills.join(', ')
+      ? userContext.skills.slice(0, 25).join(', ')
       : 'None listed on profile yet';
 
     const messages = [
@@ -75,16 +108,16 @@ User Details:
 - Learning Progress: ${userContext?.learningProgress || 'Not started'}
 If the user has no skills listed yet, say so honestly instead of assuming skills. Keep advice concise and practical in Markdown.`
       },
-      { role: 'user', content: truncateInput(userPrompt, 2000) }
+      { role: 'user', content: truncateInput(userPrompt, 1500) }
     ];
-    return await callOpenAiApi({ messages, jsonMode: false });
+    return await callOpenAiApi({ messages, jsonMode: false, config });
   },
 
-  generatePortfolioConfig: async (description, currentConfig = {}, profileSummary = {}, retryHint = '') => {
+  generatePortfolioConfig: async (description, currentConfig = {}, profileSummary = {}, retryHint = '', config = {}) => {
     const messages = [
       {
         role: 'system',
-        content: `You are Pathfolio Portfolio Designer. Return ONLY valid JSON with this shape:
+        content: `You are Pathfolio Portfolio Designer. Return ONLY valid JSON:
 {
   "updates": {
     "templateId": "developer" | "modern" | "minimal" | "classic" | "professional",
@@ -108,17 +141,17 @@ If the user has no skills listed yet, say so honestly instead of assuming skills
 Rules:
 - Only include keys in "updates" that the user asked to change (preserve earlier choices).
 - Never output HTML, CSS, or JavaScript.
-- Put any unsupported requests in "unsupported".
+- Put unsupported requests in "unsupported".
 - Current config: ${JSON.stringify(currentConfig)}
 - Profile summary: ${JSON.stringify(profileSummary)}
 ${retryHint ? `Previous output was invalid: ${retryHint}` : ''}`
       },
-      { role: 'user', content: truncateInput(description, 2000) }
+      { role: 'user', content: truncateInput(description, 1500) }
     ];
-    return await callOpenAiApi({ messages, jsonMode: true });
+    return await callOpenAiApi({ messages, jsonMode: true, config });
   },
 
-  generateResumeConfig: async (description, retryHint = '') => {
+  generateResumeConfig: async (description, retryHint = '', config = {}) => {
     const messages = [
       {
         role: 'system',
@@ -127,30 +160,30 @@ Allowed templateId: bronzor, kakuna, lapras, meowth, onyx, persian, porygon, rhy
 Shape: {"templateId":"onyx","focusArea":"Backend Development","fontFamily":"Inter, sans-serif","accentColor":"#1e293b","sectionSpacing":"compact","layoutPreference":"one-page","sectionOrder":["summary","experience","projects","skills","education","certifications","achievements"],"explanation":"string"}
 ${retryHint ? `Previous output was invalid: ${retryHint}` : ''}`
       },
-      { role: 'user', content: truncateInput(description, 2000) }
+      { role: 'user', content: truncateInput(description, 1500) }
     ];
-    return await callOpenAiApi({ messages, jsonMode: true });
+    return await callOpenAiApi({ messages, jsonMode: true, config });
   },
 
-  generateAtsOptimization: async (redactedResumeData, jobDescription = '', retryHint = '') => {
+  generateAtsSectionOptimization: async (sectionName, sectionData, jobDescription = '', retryHint = '', config = {}) => {
     const messages = [
       {
         role: 'system',
-        content: `You are an expert ATS resume editor. Return ONLY valid JSON.
+        content: `You are an expert ATS resume editor. Rewrite ONLY the "${sectionName}" section using ONLY facts already present in sectionData. Return ONLY valid JSON.
 STRICT RULES:
-- NEVER invent skills, tools, employers, dates, numbers, percentages, or achievements not in the original resumeData.
-- Cover summary, experience descriptions, project descriptions, and skill ordering (reordering only existing skills).
-- Shape: {"suggestions":[{"section":"summary"|"experience"|"projects"|"skills","itemIndex":0|null,"field":"summary"|"description"|"skills","originalText":"string","newText":"string","reason":"string"}],"recommendAtsSafeTemplate":boolean,"summaryNote":"string"}
+- NEVER invent skills, tools, employers, titles, dates, numbers, percentages, or achievements not in sectionData.
+- Shape: {"suggestions":[{"section":"${sectionName}","itemIndex":${sectionName === 'experience' || sectionName === 'projects' ? '0' : 'null'},"field":"${sectionName === 'summary' ? 'summary' : sectionName === 'skills' ? 'skills' : 'description'}","originalText":"string","newText":"string","reason":"string"}],"recommendAtsSafeTemplate":boolean,"summaryNote":"string"}
 ${retryHint ? `Previous output was invalid: ${retryHint}` : ''}`
       },
       {
         role: 'user',
         content: JSON.stringify({
-          resumeData: redactedResumeData,
-          jobDescription: truncateInput(jobDescription, 6000)
+          section: sectionName,
+          sectionData,
+          jobDescription: truncateInput(jobDescription, 2500)
         })
       }
     ];
-    return await callOpenAiApi({ messages, jsonMode: true });
+    return await callOpenAiApi({ messages, jsonMode: true, config });
   }
 };

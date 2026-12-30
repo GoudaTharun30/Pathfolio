@@ -1,13 +1,17 @@
 const env = require('../../config/environment');
 const { AiServiceError, truncateInput } = require('./schemas');
 
-const callGeminiApi = async ({ systemInstruction, userContent, jsonMode = false }) => {
-  if (!env.GEMINI_API_KEY) {
+const callGeminiApi = async ({ systemInstruction, userContent, jsonMode = false, config = {} }) => {
+  const apiKey = (config.apiKey !== undefined ? config.apiKey : env.GEMINI_API_KEY || '').trim();
+  const modelName = (config.model || env.GEMINI_MODEL || 'gemini-3.8-flash').trim();
+  const timeoutMs = config.timeoutMs || 25000;
+
+  if (!apiKey) {
     throw new AiServiceError('GEMINI_API_KEY is not configured in environment.', 503);
   }
 
-  const model = encodeURIComponent(env.GEMINI_MODEL || 'gemini-3.8-flash');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+  const model = encodeURIComponent(modelName);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
   const payload = {
     systemInstruction: {
@@ -18,35 +22,48 @@ const callGeminiApi = async ({ systemInstruction, userContent, jsonMode = false 
         role: 'user',
         parts: [{ text: userContent }]
       }
-    ]
+    ],
+    generationConfig: {
+      maxOutputTokens: 1024
+    }
   };
 
   if (jsonMode) {
-    payload.generationConfig = {
-      responseMimeType: 'application/json'
-    };
+    payload.generationConfig.responseMimeType = 'application/json';
   }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   let response;
   try {
     response = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(payload),
+      signal: controller.signal
     });
   } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new AiServiceError('Gemini API request timed out.', 504);
+    }
     throw new AiServiceError(`Failed to reach Gemini API: ${err.message}`, 502);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!response.ok) {
     const errText = await response.text().catch(() => '');
     if (response.status === 429) {
-      throw new AiServiceError('Gemini API rate limit reached. Please try again shortly.', 429);
+      throw new AiServiceError('Gemini API rate limit reached.', 429);
     }
     if (response.status === 401 || response.status === 403) {
-      throw new AiServiceError('Gemini API key was rejected. Check GEMINI_API_KEY in .env.', 502);
+      throw new AiServiceError('Gemini API key was rejected.', response.status);
     }
-    throw new AiServiceError(`Gemini API Error (${response.status}): ${errText.slice(0, 200)}`, 502);
+    if (response.status === 404 || response.status === 400) {
+      throw new AiServiceError(`Gemini rejected model or request (${response.status}): ${errText.slice(0, 160)}`, response.status);
+    }
+    throw new AiServiceError(`Gemini API Error (${response.status}): ${errText.slice(0, 160)}`, response.status >= 500 ? response.status : 502);
   }
 
   const data = await response.json();
@@ -58,9 +75,18 @@ const callGeminiApi = async ({ systemInstruction, userContent, jsonMode = false 
 };
 
 module.exports = {
-  chat: async (userPrompt, userContext) => {
+  pingJson: async (config = {}) => {
+    return await callGeminiApi({
+      systemInstruction: 'Return ONLY a JSON object: {"ok":true}',
+      userContent: 'Ping',
+      jsonMode: true,
+      config
+    });
+  },
+
+  chat: async (userPrompt, userContext, config = {}) => {
     const skillsList = Array.isArray(userContext?.skills) && userContext.skills.length > 0
-      ? userContext.skills.join(', ')
+      ? userContext.skills.slice(0, 25).join(', ')
       : 'None listed on profile yet';
 
     const systemInstruction = `You are Pathfolio AI, an expert career mentor for software developers.
@@ -75,13 +101,14 @@ Provide concise, friendly, practical advice formatted in Markdown.`;
 
     return await callGeminiApi({
       systemInstruction,
-      userContent: truncateInput(userPrompt, 2000),
-      jsonMode: false
+      userContent: truncateInput(userPrompt, 1500),
+      jsonMode: false,
+      config
     });
   },
 
-  generatePortfolioConfig: async (description, currentConfig = {}, profileSummary = {}, retryHint = '') => {
-    const systemInstruction = `You are Pathfolio Portfolio Designer. Convert the user's request into a JSON object with this exact shape:
+  generatePortfolioConfig: async (description, currentConfig = {}, profileSummary = {}, retryHint = '', config = {}) => {
+    const systemInstruction = `You are Pathfolio Portfolio Designer. Return ONLY valid JSON:
 {
   "updates": {
     "templateId": "developer" | "modern" | "minimal" | "classic" | "professional",
@@ -103,21 +130,22 @@ Provide concise, friendly, practical advice formatted in Markdown.`;
   "unsupported": ["short description of any requested feature that cannot be done via config"]
 }
 Rules:
-- Only include keys in "updates" that the user asked to change (preserve earlier choices by omitting unchanged keys).
+- Only include keys in "updates" that the user asked to change (preserve earlier choices).
 - Never output HTML, CSS, or JavaScript.
-- If the user asks for something unsupported (e.g. custom animations, videos, raw CSS/JS, third-party embeds, or inventing profile facts), leave it out of "updates" and explain it in "unsupported".
+- Put unsupported requests in "unsupported".
 - Current config: ${JSON.stringify(currentConfig)}
 - Profile summary: ${JSON.stringify(profileSummary)}
 ${retryHint ? `Previous output was invalid: ${retryHint}` : ''}`;
 
     return await callGeminiApi({
       systemInstruction,
-      userContent: truncateInput(description, 2000),
-      jsonMode: true
+      userContent: truncateInput(description, 1500),
+      jsonMode: true,
+      config
     });
   },
 
-  generateResumeConfig: async (description, retryHint = '') => {
+  generateResumeConfig: async (description, retryHint = '', config = {}) => {
     const systemInstruction = `Convert the user's resume style request into a valid JSON object.
 Available templateId values:
 - One-column ATS-safe: "bronzor", "kakuna", "lapras", "meowth", "onyx", "persian", "porygon", "rhyhorn", "scizor", "smeargle"
@@ -132,48 +160,50 @@ Return JSON matching this exact shape:
   "sectionSpacing": "compact" | "normal" | "relaxed",
   "layoutPreference": "auto" | "one-page",
   "sectionOrder": ["summary", "experience", "projects", "education", "skills", "certifications", "achievements"],
-  "explanation": "Brief 1-sentence reason for this layout without inventing any user experience or skills"
+  "explanation": "Brief 1-sentence reason without inventing experience or skills"
 }
 ${retryHint ? `Previous output was invalid: ${retryHint}` : ''}`;
 
     return await callGeminiApi({
       systemInstruction,
-      userContent: truncateInput(description, 2000),
-      jsonMode: true
+      userContent: truncateInput(description, 1500),
+      jsonMode: true,
+      config
     });
   },
 
-  generateAtsOptimization: async (redactedResumeData, jobDescription = '', retryHint = '') => {
-    const systemInstruction = `You are an expert ATS resume editor. Improve phrasing for clarity, impact, and ATS keyword alignment using ONLY facts already present in the user's resume data.
+  generateAtsSectionOptimization: async (sectionName, sectionData, jobDescription = '', retryHint = '', config = {}) => {
+    const systemInstruction = `You are an expert ATS resume editor. Rewrite ONLY the "${sectionName}" section using ONLY facts already present in sectionData.
 STRICT RULES:
-- NEVER invent skills, technologies, tools, employers, job titles, dates, numbers, percentages, or achievements not present in the original resume data.
-- Cover: summary ("section": "summary", "field": "summary", "itemIndex": null), experience descriptions ("section": "experience", "field": "description", "itemIndex": 0..N), project descriptions ("section": "projects", "field": "description", "itemIndex": 0..N), and skill ordering ("section": "skills", "field": "skills", "itemIndex": null, comma-separated reordered skills from the exact existing skills list).
-- Return JSON matching this exact shape:
+- NEVER invent skills, tools, employers, titles, dates, numbers, percentages, or achievements not in sectionData.
+- Return ONLY JSON matching this exact shape:
 {
   "suggestions": [
     {
-      "section": "summary" | "experience" | "projects" | "skills",
-      "itemIndex": 0 | null,
-      "field": "summary" | "description" | "skills",
+      "section": "${sectionName}",
+      "itemIndex": ${sectionName === 'experience' || sectionName === 'projects' ? '0' : 'null'},
+      "field": "${sectionName === 'summary' ? 'summary' : sectionName === 'skills' ? 'skills' : 'description'}",
       "originalText": "exact original text",
       "newText": "improved ATS-friendly text using only existing facts",
       "reason": "brief 1-sentence explanation"
     }
   ],
   "recommendAtsSafeTemplate": true | false,
-  "summaryNote": "brief overall ATS note"
+  "summaryNote": "brief note"
 }
 ${retryHint ? `Previous output was invalid: ${retryHint}` : ''}`;
 
     const userContent = JSON.stringify({
-      resumeData: redactedResumeData,
-      jobDescription: truncateInput(jobDescription, 6000)
+      section: sectionName,
+      sectionData,
+      jobDescription: truncateInput(jobDescription, 2500)
     });
 
     return await callGeminiApi({
       systemInstruction,
       userContent,
-      jsonMode: true
+      jsonMode: true,
+      config
     });
   }
 };

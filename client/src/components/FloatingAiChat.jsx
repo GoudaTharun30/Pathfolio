@@ -79,6 +79,7 @@ export default function FloatingAiChat() {
             className="form-control"
             placeholder="Ask career question..."
             value={input}
+            disabled={sending}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter') sendMessage();
@@ -87,6 +88,9 @@ export default function FloatingAiChat() {
           <button className="btn btn-primary btn-sm" onClick={sendMessage} disabled={sending}>
             <i className="fa-solid fa-paper-plane" />
           </button>
+        </div>
+        <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', padding: '0.25rem 0.75rem 0.5rem', textAlign: 'center' }}>
+          Messages are processed by third-party AI services.
         </div>
       </div>
     </div>

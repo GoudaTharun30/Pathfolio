@@ -216,6 +216,9 @@ export default function PortfolioBuilderPage() {
             )}
           </button>
         </div>
+        <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '0.45rem', marginBottom: 0 }}>
+          Prompts and non-contact profile summary are processed by third-party AI services (phone, email, and date of birth are never sent).
+        </p>
 
         {pendingAiPreview && (
           <div id="portfolio-ai-preview-banner" style={{ marginTop: '1rem', padding: '1rem', borderRadius: '10px', border: '1px solid var(--primary)', background: 'var(--bg-body)' }}>
