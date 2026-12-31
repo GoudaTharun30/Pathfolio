@@ -1,6 +1,6 @@
 {
   "name": "pathfolio",
-  "version": "1.9.2",
+  "version": "1.9.3",
   "description": "Full-Stack Career & Portfolio Platform",
   "main": "server/src/server.js",
   "scripts": {

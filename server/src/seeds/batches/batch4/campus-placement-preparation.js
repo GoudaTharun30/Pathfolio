@@ -227,7 +227,7 @@ module.exports = {
           skills: ['ATS Resume', 'Technical Storytelling', 'Portfolio'],
           concepts: ['Action-verb + metric XYZ bullets', 'ATS keyword alignment', 'Architecture & tradeoff defense'],
           resources: [
-            { title: 'Pathfolio Resume Builder', type: 'documentation', url: 'https://github.com/' }
+            { title: 'Margvia Resume Builder', type: 'documentation', url: 'https://github.com/' }
           ],
           practiceIdeas: ['Audit every bullet on your resume and prepare 3 "why did you choose X over Y?" answers per project']
         },

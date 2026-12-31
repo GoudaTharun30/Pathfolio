@@ -968,3 +968,30 @@ select.form-control option:checked {
   border-bottom: 1px solid var(--border-color);
   padding-bottom: 0.5rem;
 }
+
+.continue-learning-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.continue-learning-btn i {
+  color: inherit;
+  transition: transform 0.2s ease;
+}
+
+.continue-learning-btn:hover i,
+.continue-learning-btn:focus-visible i {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .continue-learning-btn i {
+    transition: none;
+  }
+
+  .continue-learning-btn:hover i,
+  .continue-learning-btn:focus-visible i {
+    transform: none;
+  }
+}

@@ -80,7 +80,7 @@ export default function PersonalizeModal({ roadmap, initialSkills = [] }) {
       </div>
 
       <p style={{ fontSize: '0.92rem', color: 'var(--text-muted)', marginBottom: '1.25rem' }}>
-        Pathfolio schedules topics in topological prerequisite order within your exact weekly hours budget, and trims topics you already know to 25% review time.
+        Margvia schedules topics in topological prerequisite order within your exact weekly hours budget, and trims topics you already know to 25% review time.
       </p>
 
       <form id="personalize-form" data-roadmap-slug={roadmap.slug} onSubmit={handleSubmit}>

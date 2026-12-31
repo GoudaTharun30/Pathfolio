@@ -1,4 +1,4 @@
-# Pathfolio Project Recommendations System
+# Margvia Project Recommendations System
 
 ## 1. Overview
 The Project Recommendations system pairs every career roadmap (37 roadmaps × 5 core projects = 185 core projects) with a personalized recommendation engine, per-project checklist & progress tracking, and real profile syncing without fabricated URLs.

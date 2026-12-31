@@ -319,14 +319,6 @@
   position: relative;
 }
 
-.theme-paper .sketch-arrow-left {
-  position: relative;
-  font-size: 1.4rem;
-  color: var(--paper-ink);
-  user-select: none;
-  font-weight: 700;
-}
-
 /* Metric Cards Grid */
 .theme-paper .metrics-grid {
   display: grid;

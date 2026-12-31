@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { API } from '../services/api';
 import { useAuth } from '../context/AuthContext';
+import Logo from '../components/Logo';
 import { useToast } from '../context/ToastContext';
 
 export default function RegisterPage() {
@@ -53,10 +54,10 @@ export default function RegisterPage() {
           <div className="washi-tape-top" aria-hidden="true" />
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <div className="logo" style={{ justifyContent: 'center', marginBottom: '0.75rem' }}>
-              <i className="fa-solid fa-compass" /> Pathfolio<span>.</span>
+              <Logo height={56} />
             </div>
             <h2>Create Account</h2>
-            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Join Pathfolio to accelerate your software engineering career.</p>
+            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Join Margvia to accelerate your software engineering career.</p>
           </div>
 
           <button

@@ -30,7 +30,7 @@ const UserLearningPath = require('../models/UserLearningPath');
 
 async function runVerification() {
   console.log('====================================================');
-  console.log('   Pathfolio Database Connection Verification');
+  console.log('   Margvia Database Connection Verification');
   console.log('====================================================');
 
   const uri = env.MONGODB_URI;
@@ -117,7 +117,7 @@ async function runVerification() {
 
     console.log('====================================================');
     console.log('🎉 ALL DATABASE VERIFICATION CHECKS PASSED!');
-    console.log(`   Pathfolio is actively communicating with ${isAtlas ? 'MongoDB Atlas' : 'Local MongoDB'}.`);
+    console.log(`   Margvia is actively communicating with ${isAtlas ? 'MongoDB Atlas' : 'Local MongoDB'}.`);
     console.log('====================================================');
 
     await mongoose.connection.close(false);

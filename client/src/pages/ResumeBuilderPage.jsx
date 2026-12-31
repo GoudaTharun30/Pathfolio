@@ -419,7 +419,7 @@ export default function ResumeBuilderPage() {
       showToast('Please allow pop-ups to export your PDF.', 'error');
       return;
     }
-    const fullName = resumeData?.basicInfo?.fullName || 'Pathfolio';
+    const fullName = resumeData?.basicInfo?.fullName || 'Margvia';
     const origin = window.location.origin;
 
     printWindow.document.write(`

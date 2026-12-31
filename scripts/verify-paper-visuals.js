@@ -7,7 +7,7 @@ const BASE_URL = process.env.TEST_URL || 'http://127.0.0.1:5000';
 const SCREENSHOT_DIR = path.join(os.tmpdir(), 'pathfolio-test-results', 'paper-visuals');
 
 async function verify() {
-  console.log('🚀 Launching Playwright visual verification of Pathfolio Paper World...');
+  console.log('🚀 Launching Playwright visual verification of Margvia Paper World...');
   if (!fs.existsSync(SCREENSHOT_DIR)) {
     fs.mkdirSync(SCREENSHOT_DIR, { recursive: true });
   }

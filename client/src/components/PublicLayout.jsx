@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BulbSwitch from './BulbSwitch';
+import Logo from './Logo';
 import { useTheme } from '../context/ThemeContext';
 
 export default function PublicLayout() {
@@ -33,7 +34,7 @@ export default function PublicLayout() {
       <header id="public-header" className="public-header">
         <div className="container nav-container">
           <a href="/" className="logo" onClick={(e) => { e.preventDefault(); navigate('/'); }}>
-            <i className="fa-solid fa-compass" /> Pathfolio<span>.</span>
+            <Logo height={40} />
           </a>
           <ul className={`nav-links${mobileNavOpen ? ' active' : ''}`} id="public-nav-links">
             <li><a href="/" onClick={(e) => { e.preventDefault(); setMobileNavOpen(false); navigate('/'); }}>Home</a></li>

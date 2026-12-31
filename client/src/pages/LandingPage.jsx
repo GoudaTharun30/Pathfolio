@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { useTheme } from '../context/ThemeContext';
+import Logo from '../components/Logo';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -342,12 +343,12 @@ export default function LandingPage() {
 
   const faqs = [
     {
-      q: 'What is Pathfolio?',
-      a: 'Pathfolio is an all-in-one career platform for students and early-career software developers to plan learning, build projects, generate resumes, and construct portfolios.'
+      q: 'What is Margvia?',
+      a: 'Margvia is an all-in-one career platform for students and early-career software developers to plan learning, build projects, generate resumes, and construct portfolios.'
     },
     {
-      q: 'Is Pathfolio free to use?',
-      a: 'Yes! Pathfolio provides core career roadmaps, learning planners, resume generators, and project recommendations free of charge.'
+      q: 'Is Margvia free to use?',
+      a: 'Yes! Margvia provides core career roadmaps, learning planners, resume generators, and project recommendations free of charge.'
     },
     {
       q: 'How does the AI Assistant work?',
@@ -441,7 +442,7 @@ export default function LandingPage() {
                 <i className="fa-solid fa-rocket" /> Get Started
               </button>
               <button className="btn btn-secondary btn-lg" onClick={() => scrollToSection('features')}>
-                <i className="fa-solid fa-compass" /> Explore Pathfolio
+                <i className="fa-solid fa-compass" /> Explore Margvia
               </button>
             </div>
           </div>
@@ -735,7 +736,7 @@ export default function LandingPage() {
           <div className="footer-grid">
             <div className="footer-col">
               <a href="/" className="logo" style={{ marginBottom: '1rem', display: 'inline-flex' }} onClick={(e) => { e.preventDefault(); navigate('/'); }}>
-                <i className="fa-solid fa-compass" /> Pathfolio<span>.</span>
+                <Logo height={40} />
               </a>
               <p style={{ fontSize: '0.95rem', maxWidth: '320px', color: 'var(--lp-muted)' }}>Empowering students and early-career developers to build meaningful software engineering careers.</p>
             </div>
@@ -756,7 +757,7 @@ export default function LandingPage() {
             </div>
           </div>
           <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '1.5rem', textAlign: 'center', fontSize: '0.9rem', color: 'var(--lp-muted)' }}>
-            &copy; {new Date().getFullYear()} Pathfolio. All rights reserved. Built for developers.
+            &copy; {new Date().getFullYear()} Margvia. All rights reserved. Built for developers.
           </div>
         </div>
       </footer>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { API } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import Logo from '../components/Logo';
 
 function ClerkStatusBanner({ clerkStatus }) {
   if (clerkStatus === 'loading') {
@@ -56,7 +57,7 @@ export default function LoginPage() {
           <div className="washi-tape-top" aria-hidden="true" />
           <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
             <div className="logo" style={{ justifyContent: 'center', marginBottom: '0.75rem' }}>
-              <i className="fa-solid fa-compass" /> Pathfolio<span>.</span>
+              <Logo height={56} />
             </div>
             <h2>Welcome Back</h2>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Log in to access your dashboard, career roadmaps, and portfolio.</p>

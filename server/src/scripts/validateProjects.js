@@ -121,7 +121,7 @@ function validateProjects() {
   }
 
   console.log('====================================================');
-  console.log('   Pathfolio Project Recommendations Validator');
+  console.log('   Margvia Project Recommendations Validator');
   console.log('====================================================');
   console.log(`Roadmaps checked : ${roadmaps.length}`);
   console.log(`Total projects   : ${projects.length}`);

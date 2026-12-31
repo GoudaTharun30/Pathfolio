@@ -44,7 +44,7 @@ export default function FloatingAiChat() {
 
   return (
     <div id="floating-ai-container" style={{ display: 'block' }}>
-      <button className="floating-ai-trigger" onClick={() => setIsOpen(v => !v)} title="Ask Pathfolio AI Assistant">
+      <button className="floating-ai-trigger" onClick={() => setIsOpen(v => !v)} title="Ask Margvia AI Assistant">
         <i className="fa-solid fa-robot" />
       </button>
 
@@ -52,7 +52,7 @@ export default function FloatingAiChat() {
         <div className="ai-chat-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <i className="fa-solid fa-robot" style={{ color: 'var(--primary)' }} />
-            <strong>Pathfolio AI Assistant</strong>
+            <strong>Margvia AI Assistant</strong>
           </div>
           <button style={{ background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer' }} onClick={() => setIsOpen(false)}>
             <i className="fa-solid fa-xmark" />

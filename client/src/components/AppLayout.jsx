@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import BulbSwitch from './BulbSwitch';
+import Logo from './Logo';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { safeUrl } from '../utils/escapeHtml';
@@ -68,7 +69,7 @@ export default function AppLayout() {
       <aside className={`sidebar${sidebarOpen ? ' active' : ''}`} id="app-sidebar">
         <div className="sidebar-header">
           <a href="/dashboard" className="logo" onClick={(e) => { e.preventDefault(); navigate('/dashboard'); }}>
-            <i className="fa-solid fa-compass" /> Pathfolio<span>.</span>
+            <Logo height={40} />
           </a>
         </div>
         <ul className="sidebar-menu">

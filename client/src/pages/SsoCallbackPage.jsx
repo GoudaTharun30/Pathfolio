@@ -14,7 +14,7 @@ export default function SsoCallbackPage() {
         <div className="view-loader-spinner" style={{ margin: '0 auto 1rem' }} aria-hidden="true" />
         <h3 style={{ marginBottom: '0.5rem' }}>Completing sign-in...</h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', margin: 0 }}>
-          Redirecting you to your Pathfolio dashboard.
+          Redirecting you to your Margvia dashboard.
         </p>
       </div>
     </div>

@@ -82,7 +82,7 @@ export default function CustomizeThemeDrawer() {
           <div className="drawer-title-group">
             <i className="fa-solid fa-palette" style={{ color: 'var(--primary)', fontSize: '1.25rem' }} />
             <div>
-              <h3>Customize Pathfolio</h3>
+              <h3>Customize Margvia</h3>
               <p className="drawer-subtitle">Personalize your workspace aesthetics in real-time</p>
             </div>
           </div>

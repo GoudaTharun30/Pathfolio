@@ -1,7 +1,7 @@
 const env = require('../config/environment');
 
 const errorHandler = (err, req, res, next) => {
-  console.error('[Pathfolio API Error]:', err);
+  console.error('[Margvia API Error]:', err);
 
   const statusCode = res.statusCode && res.statusCode !== 200
     ? res.statusCode

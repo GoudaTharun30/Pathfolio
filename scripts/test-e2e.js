@@ -20,7 +20,7 @@ const SCREENSHOT_DIR = path.join(OUTPUT_DIR, 'screenshots');
 
 async function runTestSuite() {
   console.log('====================================================');
-  console.log('   Pathfolio Playwright End-to-End Test Suite');
+  console.log('   Margvia Playwright End-to-End Test Suite');
   console.log('====================================================');
   console.log(`Target URL: ${BASE_URL}`);
 
@@ -84,14 +84,14 @@ async function runTestSuite() {
 
   try {
     // ----------------------------------------------------
-    // TEST 1: Open Local Pathfolio Website & Test Homepage
+    // TEST 1: Open Local Margvia Website & Test Homepage
     // ----------------------------------------------------
     console.log('\n[1/6] Testing Homepage & Public Landing Page...');
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.waitForTimeout(1000);
 
     const title = await page.title();
-    record('Homepage Title contains Pathfolio', title.includes('Pathfolio'), `Title was "${title}"`);
+    record('Homepage Title contains Margvia', title.includes('Margvia'), `Title was "${title}"`);
 
     const heroText = await page.locator('.hero-title').innerText().catch(() => '');
     record('Hero Section rendered properly', heroText.includes('Build Your Career'), 'Hero title text missing');

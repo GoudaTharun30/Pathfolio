@@ -1,6 +1,6 @@
-# Pathfolio — Full-Stack Career & Portfolio Platform
+# Margvia — Full-Stack Career & Portfolio Platform
 
-**Pathfolio** is a modern, scalable, full-stack career-development platform designed for students and early-career software developers. It brings together profile management, career roadmaps, actionable learning plans, project recommendations, resume and portfolio builders, and an AI career assistant into a single connected career ecosystem.
+**Margvia** is a modern, scalable, full-stack career-development platform designed for students and early-career software developers. It brings together profile management, career roadmaps, actionable learning plans, project recommendations, resume and portfolio builders, and an AI career assistant into a single connected career ecosystem.
 
 ---
 
@@ -142,7 +142,7 @@ pathfolio/
 
 ## 🎉 Signature Paper Crunch Ball Animation
 
-Pathfolio's most distinctive feature: a fully 3D, physically-modeled paper-crumpling transition system built with **Three.js WebGL** — no pre-rendered videos, no sprite sheets, no fake CSS tricks.
+Margvia's most distinctive feature: a fully 3D, physically-modeled paper-crumpling transition system built with **Three.js WebGL** — no pre-rendered videos, no sprite sheets, no fake CSS tricks.
 
 ### How It Works
 

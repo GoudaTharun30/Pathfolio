@@ -25,7 +25,7 @@ try {
 
 async function seedDatabase() {
   console.log('====================================================');
-  console.log('        Pathfolio Database Seed Utility');
+  console.log('        Margvia Database Seed Utility');
   console.log('====================================================');
 
   const uri = env.MONGODB_URI;

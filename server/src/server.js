@@ -126,7 +126,7 @@ app.use('/api/ai', aiRoutes);
 app.get('/api/healthcheck', (req, res) => {
   res.json({
     status: 'online',
-    appName: 'Pathfolio',
+    appName: 'Margvia',
     aiProvider: env.AI_PROVIDER,
     timestamp: new Date()
   });
@@ -158,7 +158,7 @@ const startServer = async () => {
   await connectDB();
   
   server = app.listen(env.PORT, () => {
-    console.log(`🚀 Pathfolio Server running at http://localhost:${env.PORT}`);
+    console.log(`🚀 Margvia Server running at http://localhost:${env.PORT}`);
     console.log(`📱 Frontend accessible at http://localhost:${env.PORT}`);
   });
 
@@ -174,7 +174,7 @@ const startServer = async () => {
 };
 
 const gracefulShutdown = async (signal) => {
-  console.log(`\n🛑 Received ${signal}. Gracefully closing Pathfolio server...`);
+  console.log(`\n🛑 Received ${signal}. Gracefully closing Margvia server...`);
   if (server) {
     server.close(async () => {
       try {

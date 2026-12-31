@@ -24,7 +24,7 @@ const callOpenAiApi = async ({ messages, jsonMode = false, config = {} }) => {
 
   if (baseUrl.includes('openrouter.ai')) {
     headers['HTTP-Referer'] = 'https://pathfolio.local';
-    headers['X-Title'] = 'Pathfolio';
+    headers['X-Title'] = 'Margvia';
   }
 
   const body = {
@@ -100,7 +100,7 @@ module.exports = {
     const messages = [
       {
         role: 'system',
-        content: `You are Pathfolio AI, a career advisor for software engineers.
+        content: `You are Margvia AI, a career advisor for software engineers.
 User Details:
 - Name: ${userContext?.fullName || 'User'}
 - Active Career Path: ${userContext?.activeRoadmapTitle || 'Software Engineer'}
@@ -117,7 +117,7 @@ If the user has no skills listed yet, say so honestly instead of assuming skills
     const messages = [
       {
         role: 'system',
-        content: `You are Pathfolio Portfolio Designer. Return ONLY valid JSON:
+        content: `You are Margvia Portfolio Designer. Return ONLY valid JSON:
 {
   "updates": {
     "templateId": "developer" | "modern" | "minimal" | "classic" | "professional",

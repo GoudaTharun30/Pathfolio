@@ -5,7 +5,7 @@ const isProduction = process.env.NODE_ENV === 'production';
 
 if (!process.env.JWT_SECRET || !process.env.JWT_SECRET.trim()) {
   console.error('❌ FATAL: Missing required environment variable: JWT_SECRET');
-  console.error('   Set JWT_SECRET in your .env file (or environment) before starting Pathfolio.');
+  console.error('   Set JWT_SECRET in your .env file (or environment) before starting Margvia.');
   process.exit(1);
 }
 

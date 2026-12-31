@@ -106,16 +106,13 @@ export default function DashboardPage() {
           </p>
         </div>
         <div className="welcome-cta-group">
-          <div className="sketch-arrow-left" aria-hidden="true">
-            <svg width="42" height="36" viewBox="0 0 48 42" fill="none" style={{ display: 'block' }}>
-              <path d="M 4 8 Q 20 6 36 16" stroke="#171717" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-              <path d="M 28 12 L 37 16 L 33 22" stroke="#171717" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-              <path d="M 6 36 Q 22 34 38 24" stroke="#171717" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-              <path d="M 33 18 L 39 23 L 30 28" stroke="#171717" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-            </svg>
-          </div>
-          <button className="btn btn-primary btn-sm btn-marker-blue" onClick={() => navigate('/learning')} title="Continue your learning journey">
+          <button
+            className="btn btn-primary btn-sm btn-marker-blue continue-learning-btn"
+            onClick={() => navigate('/learning')}
+            title="Continue your learning journey"
+          >
             Continue Learning
+            <i className="fa-solid fa-arrow-right" aria-hidden="true" />
           </button>
         </div>
       </div>

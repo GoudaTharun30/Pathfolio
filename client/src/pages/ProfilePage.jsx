@@ -287,7 +287,7 @@ export default function ProfilePage() {
                     <strong>Project #{i + 1}</strong>
                     {isVerified && (
                       <>
-                        <span className="badge badge-success"><i className="fa-solid fa-circle-check" /> Verified via Pathfolio</span>
+                        <span className="badge badge-success"><i className="fa-solid fa-circle-check" /> Verified via Margvia</span>
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => navigate('/projects')} style={{ padding: '0.15rem 0.5rem', fontSize: '0.75rem' }}>View in Projects</button>
                       </>
                     )}

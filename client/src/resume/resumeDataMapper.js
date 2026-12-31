@@ -213,7 +213,7 @@ export const ResumeDataMapper = {
       ],
       projects: [
         {
-          name: 'Pathfolio Engine',
+          name: 'Margvia Engine',
           role: 'Lead Developer',
           technologies: ['Node.js', 'MongoDB', 'Express'],
           description: 'Full-stack career roadmap and portfolio builder platform.'

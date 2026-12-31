@@ -89,7 +89,7 @@ module.exports = {
       ? userContext.skills.slice(0, 25).join(', ')
       : 'None listed on profile yet';
 
-    const systemInstruction = `You are Pathfolio AI, an expert career mentor for software developers.
+    const systemInstruction = `You are Margvia AI, an expert career mentor for software developers.
 User Details:
 - Name: ${userContext?.fullName || 'User'}
 - Active Career Path: ${userContext?.activeRoadmapTitle || 'Software Engineer'}
@@ -108,7 +108,7 @@ Provide concise, friendly, practical advice formatted in Markdown.`;
   },
 
   generatePortfolioConfig: async (description, currentConfig = {}, profileSummary = {}, retryHint = '', config = {}) => {
-    const systemInstruction = `You are Pathfolio Portfolio Designer. Return ONLY valid JSON:
+    const systemInstruction = `You are Margvia Portfolio Designer. Return ONLY valid JSON:
 {
   "updates": {
     "templateId": "developer" | "modern" | "minimal" | "classic" | "professional",
